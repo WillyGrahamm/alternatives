@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>alternatives · Guide</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/alternativesico.svg" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <style>
+    html, body {
+      height: auto;
+      min-height: 100%;
+      overflow: auto;
+      background: var(--color-light);
+      color: var(--color-dark);
+      scroll-behavior: smooth;
+    }
+    .guide-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--color-border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .guide-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--color-dark);
+      user-select: none;
+    }
+    .guide-brand-title {
+      font-family: var(--font-title);
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .guide-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .guide-search {
+      width: 260px;
+      max-width: 100%;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      border-radius: 7px;
+      border: 1px solid var(--color-border-strong);
+      background: var(--color-surface);
+      font-family: var(--font-body);
+    }
+    .guide-layout {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 24px 64px 24px;
+      display: grid;
+      grid-template-columns: 236px minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+    .guide-toc {
+      position: sticky;
+      top: 76px;
+      border: 1px solid var(--color-border);
+      border-radius: 10px;
+      background: var(--color-surface);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .guide-toc-title {
+      font-family: var(--font-title);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--color-dark-muted);
+      margin-bottom: 6px;
+      padding: 0 8px;
+    }
+    .guide-toc a {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 7px;
+      text-decoration: none;
+      font-size: 13px;
+      color: var(--color-dark-muted);
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .guide-toc a:hover,
+    .guide-toc a.is-active {
+      background: var(--color-light);
+      color: var(--color-dark);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.05);
+    }
+    .guide-content {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      min-width: 0;
+    }
+    .guide-hero {
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .guide-hero h1 {
+      margin: 0 0 6px 0;
+      font-family: var(--font-title);
+      font-size: 26px;
+      font-weight: 700;
+    }
+    .guide-section {
+      scroll-margin-top: 78px;
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+      background: var(--color-light);
+      padding: 20px 22px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .guide-section:target,
+    .guide-section.is-targeted {
+      border-color: var(--color-dark);
+      box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
+    }
+    .guide-section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .guide-section h2 {
+      margin: 0;
+      font-family: var(--font-title);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .guide-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      color: var(--color-dark-muted);
+    }
+    .guide-section p {
+      margin: 0 0 12px 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--color-dark);
+    }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .guide-card {
+      border: 1px solid var(--color-border);
+      border-radius: 9px;
+      background: var(--color-surface);
+      padding: 12px 14px;
+    }
+    .guide-card h3 {
+      margin: 0 0 5px 0;
+      font-family: var(--font-title);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .guide-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--color-dark-muted);
+      line-height: 1.48;
+    }
+    .guide-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    .guide-table th,
+    .guide-table td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--color-border);
+      vertical-align: top;
+    }
+    .guide-table th {
+      font-family: var(--font-title);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-dark-muted);
+      background: var(--color-surface);
+    }
+    .guide-table tr:last-child td {
+      border-bottom: none;
+    }
+    .guide-note {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      font-size: 13px;
+      color: var(--color-dark-muted);
+      line-height: 1.5;
+    }
+    .guide-subhead {
+      margin: 16px 0 6px 0;
+      font-family: var(--font-title);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--color-dark);
+    }
+    @media (max-width: 820px) {
+      .guide-layout { grid-template-columns: 1fr; }
+      .guide-toc { position: static; }
+      .guide-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="guide-topbar">
+    <div class="guide-brand">
+      <svg width="18" height="14" viewBox="0 0 123 94" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M13.1107 1.5H86.1107L120.111 92H98.6107L70.6107 23.1475H22.1107L13.1107 1.5Z" stroke-width="4.5" stroke="currentColor"/>
+        <path d="M29.1107 92H48.6107L66.6107 36H48.6107L29.1107 92Z" fill="currentColor" stroke-width="4.5" stroke="currentColor"/>
+        <path d="M2.11066 91.5H21.6107L39.6107 35.5H21.6107L2.11066 91.5Z" fill="currentColor" stroke-width="4.5" stroke="currentColor"/>
+      </svg>
+      <span class="guide-brand-title">alternatives guide</span>
+    </div>
+    <div class="guide-top-actions">
+      <input id="guide-search" class="guide-search" type="search" placeholder="Filter topics (e.g. CFG, LoRA, Queue, Playwright)…" />
+    </div>
+  </header>
+
+  <main class="guide-layout">
+    <nav class="guide-toc" aria-label="Guide sections">
+      <div class="guide-toc-title">Documentation Sections</div>
+      <a href="#getting-started">First-Time Setup (Start Here)</a>
+      <a href="#workspace-modes">Workspace, Queue &amp; Projects</a>
+      <a href="#models-mmproj">Models &amp; Vision</a>
+      <a href="#presets">AI Modes &amp; Presets</a>
+      <a href="#plugin-t2i">ComfyUI &amp; Text to Image</a>
+      <a href="#plugin-web">Web Browser Plugin</a>
+      <a href="#plugin-audio-stt">Audio &amp; Speech Runtimes</a>
+      <a href="#plugin-embeddings-handoff">Embeddings &amp; Memory Handoff</a>
+      <a href="#plugin-forecast">Time-Series Prediction</a>
+      <a href="#settings-engine-cache">Engine, Cache &amp; Archive</a>
+      <a href="#troubleshooting">Troubleshooting &amp; Recovery</a>
+    </nav>
+
+    <div class="guide-content">
+      <div class="guide-hero">
+        <h1>How alternatives Works</h1>
+        <p class="muted-hint">Complete guide to First-Time Setup, Engine Installation, AI Modes, Model Presets, Stacked Queueing, ComfyUI Internals, Web Browsing, and Plugin Runtimes.</p>
+      </div>
+
+      <section id="getting-started" class="guide-section">
+        <div class="guide-section-head">
+          <h2>First-Time Setup (Start Here)</h2>
+          <span class="guide-tag">#getting-started</span>
+        </div>
+        <p>Having a <code>.gguf</code> model file on disk is only half of the setup. A <code>.gguf</code> file holds the AI weights, while <code>llama-server.exe</code> is the runtime engine required to load and run those weights on your GPU/CPU.</p>
+        <div class="guide-grid">
+          <div class="guide-card">
+            <h3>Step 1: Set Up the Engine First (Required for Local LLMs)</h3>
+            <p>Open <strong>Settings -&gt; GPU &amp; Engine</strong>. If the engine is missing, download the suggested release for your GPU (CUDA / Vulkan / CPU), or browse to an existing <code>llama-server.exe</code>. Without an engine binary (or a Remote / Colab URL), selecting a <code>.gguf</code> model will fail.</p>
+          </div>
+          <div class="guide-card">
+            <h3>Step 2: Add Your GGUF Model &amp; Optional Vision</h3>
+            <p>Open <strong>Models</strong> and click <strong>+ Browse Model...</strong> to select your chat/agent <code>.gguf</code> file (do not pick diffusion checkpoints or Whisper models here). Pair its <code>*mmproj*.gguf</code> adapter if you want image understanding, then pick the model in the bottom bar of a chat.</p>
+          </div>
+          <div class="guide-card">
+            <h3>Step 3: Standalone Tags vs AI Plugins</h3>
+            <p><code>@comfy</code> (Text to Image), <code>@audio</code> (Text to Audio), and <code>@stt</code> (Audio to Text) work directly without an active chat LLM. Plugins like <strong>Web Browser</strong>, <strong>Text Embedding</strong>, and <strong>Time-Series Prediction</strong> are invoked by your active chat AI assistant.</p>
+          </div>
+          <div class="guide-card">
+            <h3>Step 4: Using Remote GPUs &amp; Supported OS</h3>
+            <p>On limited local hardware, paste a remote OpenAI-compatible server URL (for example a Google Colab tunnel) under <strong>Settings -&gt; GPU &amp; Engine -&gt; Advanced</strong> or inside individual plugins so heavy workloads run in the cloud. Desktop releases (<code>alternatives.exe</code> and <code>alternatives-setup.exe</code>) currently target <strong>Windows (x64)</strong> only.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="workspace-modes" class="guide-section">
+        <div class="guide-section-head">
+          <h2>Workspace, Stacked Queue, Projects &amp; Undo</h2>
+          <span class="guide-tag">#workspace-modes</span>
+        </div>
+        <p>Every session runs either in <strong>Chat Only</strong> or strictly scoped to one folder via <strong>Project Mode</strong>. Active tool runs, drafts, and queued messages are completely isolated per session.</p>
+        <div class="guide-grid">
+          <div class="guide-card">
+            <h3>Chat Only vs Project Mode</h3>
+            <p><strong>Chat Only</strong> handles conversation, attached files (<code>.txt</code>, <code>.md</code>, <code>.pdf</code>, audio, images), and enabled plugins with zero access to your disk. <strong>Project Mode</strong> grants file, search, and terminal tools strictly locked inside the selected project root.</p>
+          </div>
+          <div class="guide-card">
+            <h3>Stacked Queue While Generating</h3>
+            <p>You can keep typing and attaching files even while the AI is generating. Click <strong>Queue</strong> (or press Enter) repeatedly to stack follow-up prompts; when the current reply finishes or is stopped with <strong>Stop</strong>, stacked prompts combine chronologically so the AI reads everything continuously.</p>
+          </div>
+          <div class="guide-card">
+            <h3>Project Folder Pin, Rename &amp; Delete</h3>
+            <p>Hover any project folder (or right-click / click <code>...</code>) to <strong>Pin</strong>, <strong>Rename</strong>, copy its name, or reveal it in File Explorer. Renaming sets a display alias inside <code>alternatives</code> only, and deleting a project removes its AppData sessions and uploads while leaving your real disk folder untouched.</p>
+          </div>
+          <div class="guide-card">
+            <h3>Branch, File Diffs (+ / -) &amp; Safe Undo</h3>
+            <p>Project Mode tracks pre-turn file snapshots automatically, showing <code>+added -removed</code> line counts above the composer with a <strong>Review</strong> diff viewer. Clicking <strong>Undo</strong> asks whether to keep files or revert edits back to that prompt.</p>
+          </div>
+          <div class="guide-card">
+            <h3>Sequential Sub-Agents (1 Active Model)</h3>
+            <p>In Project Mode, the assistant can delegate focused subtasks (<code>researcher</code> read-only, <code>coder</code> isolated edits, or <code>reviewer</code> verification tests) using the same loaded model sequentially without consuming extra VRAM.</p>
+          </div>
+          <div class="guide-card">
+            <h3>Sidebar Search, Single Instance &amp; Windows Alerts</h3>
+            <p>Filter Pinned, Project, and Chat conversations using the sidebar search bar (<code>Ctrl+K</code>). Launching Alternatives again silently focuses your already open window. Native Windows notifications alert you when an agent finishes, needs approval, or stops with an error (configured under <strong>Settings -&gt; Notifications</strong>).</p>
+          </div>
+        </div>
+        <div class="guide-note">Tip: Unsent text or attachments typed in the composer stay saved per session and mark the sidebar row with a small pencil icon until sent.</div>
+      </section>
+
+      <section id="models-mmproj" class="guide-section">
+        <div class="guide-section-head">
+          <h2>Models Registry &amp; Vision (mmproj)</h2>
+          <span class="guide-tag">#models-mmproj</span>
+        </div>
+        <p>The <strong>Models</strong> tab is dedicated to local chat/agent LLMs in <code>.gguf</code> format. Image checkpoints and LoRA <code>.safetensors</code> files belong under <strong>Plugins -&gt; Text to Image</strong> and are ignored automatically when importing LLM folders.</p>
+        <div class="guide-grid">
+          <div class="guide-card">
+            <h3>What is mmproj?</h3>
+            <p>Vision-capable GGUF models split language weights from their vision adapter (<code>*mmproj*.gguf</code>). Add the base LLM first, then pair its matching <code>mmproj</code> file on that row to unlock image attachments via the composer <code>+</code> button and Ctrl+V paste.</p>
+          </div>
+          <div class="guide-card">
+            <h3>GPU Fit &amp; Exceeds Estimate</h3>
+            <p><code>alternatives</code> estimates weight + KV cache size before loading. <strong>Exceeds Estimate (Tryable)</strong> warns when total memory looks tight for your VRAM + RAM while still letting you test partial GPU layer offload.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="presets" class="guide-section">
+        <div class="guide-section-head">
+          <h2>AI Modes, Reasoning &amp; Model Presets</h2>
+          <span class="guide-tag">#presets</span>
+        </div>
+        <p>Each model in the <strong>Models</strong> tab can define named presets (for example <strong>Precision Coding</strong>, <strong>Balanced Chat</strong>, <strong>Casual Creative</strong>, or <strong>Low VRAM</strong>). Models with presets reveal a hover submenu in the chat model picker. Switching presets that share identical Engine &amp; Memory settings updates Sampling instantly without restarting the model server.</p>
+
+        <h3 class="guide-subhead">Recommended AI Modes (Preset Recipes)</h3>
+        <div class="guide-grid">
+          <div class="guide-card">
+            <h3>Coding &amp; Project Agent Mode</h3>
+            <p>Best when writing code, editing files, or invoking plugin tools. Use <code>temperature = 0.2 to 0.5</code>, <code>min_p = 0.05</code>, <code>repeat_penalty = 1.05</code>, <code>ctx_size = 16384</code>, <code>kv_cache = q8_0</code>, and <code>reasoning_effort = Medium or High</code>.</p>
+          </div>
+          <div class="guide-card">
+            <h3>Casual Chat &amp; Creative Mode</h3>
+            <p>Best for brainstorming, roleplay, and fast everyday replies. Use <code>temperature = 0.8 to 0.95</code>, <code>min_p = 0.05</code>, <code>repeat_penalty = 1.08</code>, <code>ctx_size = 8192</code>, and <code>reasoning_effort = Off or Low</code> so answers stream right away.</p>
+          </div>
+        </div>
+
+        <h3 class="guide-subhead">Preset Parameters Reference</h3>
+        <table class="guide-table">
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Group</th>
+              <th>What it does &amp; Practical Setting</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>n_gpu_layers (-ngl)</code></td>
+              <td>Engine &amp; Memory</td>
+              <td>How many transformer layers run on GPU VRAM vs system RAM. Use <strong>Auto</strong> locally (or 18 to 24 layers on 4 GB VRAM for 9B Q4), or <strong>All (-1)</strong> on 12+ GB VRAM / cloud GPUs.</td>
+            </tr>
+            <tr>
+              <td><code>ctx_size (-c)</code></td>
+              <td>Engine &amp; Memory</td>
+              <td>Context window memory in tokens (1,000 tokens is roughly 750 words). Keep <strong>8,192</strong> or <strong>16,384</strong> locally to prevent VRAM overflow.</td>
+            </tr>
+            <tr>
+              <td><code>kv_cache_type</code></td>
+              <td>Engine &amp; Memory</td>
+              <td>Conversation memory compression. <code>q8_0</code> cuts KV cache VRAM nearly in half compared to <code>f16</code> with negligible quality loss.</td>
+            </tr>
+            <tr>
+              <td><code>flash_attn (-fa)</code></td>
+              <td>Engine &amp; Memory</td>
+              <td>Fast attention optimization required for <code>q8_0</code> / <code>q4_0</code> KV cache compression. Keep <strong>On</strong>.</td>
+            </tr>
+            <tr>
+              <td><code>temperature</code></td>
+              <td>Speaking Style</td>
+              <td>Creativity vs precision. Lower values (<strong>0.2 to 0.5</strong>) give deterministic logic; higher values (<strong>0.85 to 1.0</strong>) give expressive phrasing.</td>
+            </tr>
+            <tr>
+              <td><code>min_p</code></td>
+              <td>Speaking Style</td>
+              <td>Filters out low-probability noise tokens relative to the top token. <strong>0.05</strong> prevents gibberish even at high temperature.</td>
+            </tr>
+            <tr>
+              <td><code>repeat_penalty</code></td>
+              <td>Speaking Style</td>
+              <td>Discourages repetitive loops. Keep light at <strong>1.05 to 1.10</strong>; avoid setting above 1.25 when coding.</td>
+            </tr>
+            <tr>
+              <td><code>max_tokens</code></td>
+              <td>Speaking Style</td>
+              <td>Maximum length of one assistant turn (<strong>2,048 to 4,096</strong> for code, or <strong>512 to 1,024</strong> for brief replies).</td>
+            </tr>
+            <tr>
+              <td><code>reasoning_effort</code></td>
+              <td>Thinking Mode</td>
+              <td>Controls hidden reasoning blocks (<code>&lt;think&gt;</code>) on reasoning GGUF models. Keep <strong>Off / Low</strong> for speed, and <strong>High</strong> for complex planning.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="plugin-t2i" class="guide-section">
+        <div class="guide-section-head">
+          <h2>ComfyUI &amp; Text to Image Pipeline Explained</h2>
+          <span class="guide-tag">#plugin-t2i</span>
+        </div>
+        <p>Connects a local ComfyUI folder or remote Colab ComfyUI URL to <code>alternatives</code> using <code>comfy_extra_paths.yaml</code> (files stay in place without duplication). Instead of cluttering the UI with manual node sliders, default pipeline tuning lives inside ComfyUI itself or can be guided directly by your prompt and <strong>AI Image Rules</strong>.</p>
+
+        <h3 class="guide-subhead">How ComfyUI Generation Works Inside the Graph</h3>
+        <div class="guide-grid">
+          <div class="guide-card">
+            <h3>1. Checkpoint (.safetensors / .ckpt)</h3>
+            <p>The base diffusion model containing three parts: <strong>CLIP</strong> (understands text words), <strong>UNet / DiT</strong> (paints and denoises the image), and <strong>VAE</strong> (decodes latent math back into pixels). Your Checkpoint decides overall style and anatomy.</p>
+          </div>
+          <div class="guide-card">
+            <h3>2. LoRA &amp; Strength</h3>
+            <p><strong>LoRA (Low-Rank Adaptation)</strong> layers small trained weights (characters, outfits, art styles, lighting) on top of the base Checkpoint via <code>LoraLoader</code>. Multiple LoRAs chain together; <strong>Strength</strong> usually works best between <strong>0.50 and 0.85</strong> (values above 1.0 often distort style). Header inspection keeps LoRAs separated from Checkpoints.</p>
+          </div>
+          <div class="guide-card">
+            <h3>3. Positive &amp; Negative Prompts</h3>
+            <p>CLIP encodes what you want (Positive) and what defects to steer away from (Negative, such as <code>low quality, blurry, watermark</code>). Enable <strong>Enhance prompt with active LLM</strong> to have your chat LLM expand short ideas automatically, or use <code>@comfy</code> directly with minimal VRAM overhead.</p>
+          </div>
+          <div class="guide-card">
+            <h3>4. Resolution, Seed &amp; AI Image Rules</h3>
+            <p><code>EmptyLatentImage</code> sets width x height (1024x1024 or 832x1216 suit SDXL/Illustrious; 512x512 suits SD 1.5). <strong>Seed</strong> controls the initial noise pattern. In <strong>AI Image Rules</strong>, you can lock persistent instructions (for example: <em>"Use 28 steps, CFG 6.5, dpmpp_2m, karras, LoRA strength 0.7"</em>) and the AI passes them automatically on every image tool call.</p>
+          </div>
+        </div>
+
+        <h3 class="guide-subhead">Inside ComfyUI KSampler: Steps, CFG, Sampler &amp; Scheduler</h3>
+        <table class="guide-table">
+          <thead>
+            <tr>
+              <th>ComfyUI Term</th>
+              <th>What it does inside KSampler</th>
+              <th>Typical Practical Values</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Steps</code></td>
+              <td>Total denoising iterations from random static noise to clean image. Too few looks unfinished; diminishing returns happen past ~35 steps on standard models.</td>
+              <td><strong>20 to 30</strong> (SDXL / Illustrious / Pony); <strong>4 to 8</strong> (Lightning / LCM / Turbo)</td>
+            </tr>
+            <tr>
+              <td><code>CFG Scale</code></td>
+              <td><strong>Classifier-Free Guidance</strong>: how strongly the model forces your prompt vs staying natural. Higher CFG increases contrast and strictness; too high fries colors and edges.</td>
+              <td><strong>5.0 to 7.5</strong> balanced; <strong>1.0 to 3.5</strong> for Flux / Turbo / soft realism</td>
+            </tr>
+            <tr>
+              <td><code>Sampler</code></td>
+              <td>The mathematical solver algorithm taking denoising steps (<code>euler</code>, <code>euler_ancestral</code>, <code>dpmpp_2m</code>, <code>dpmpp_2m_sde</code>, <code>uni_pc</code>). Ancestral (<code>_a</code>) and SDE samplers add small fresh noise each step for lively variations; <code>dpmpp_2m</code> converges crisply.</td>
+              <td><code>euler</code>, <code>euler_ancestral</code>, or <code>dpmpp_2m</code></td>
+            </tr>
+            <tr>
+              <td><code>Scheduler</code></td>
+              <td>Noise schedule curve pacing step sizes from start to finish. <code>karras</code> uses smaller fine steps near the end for cleaner skin/line detail; <code>normal</code> spreads steps linearly; <code>sgm_uniform</code> fits many Turbo checkpoints.</td>
+              <td><code>karras</code>, <code>normal</code>, or <code>sgm_uniform</code></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="guide-note">Running Lock: Once the ComfyUI server is started, the Text to Image toggle locks safely until you stop the server so workflows aren't orphaned mid-run. Live generation phase updates appear neatly alongside the activity bar.</div>
+      </section>
+
+      <section id="plugin-web" class="guide-section">
+        <div class="guide-section-head">
+          <h2>Web Browser Plugin</h2>
+          <span class="guide-tag">#plugin-web</span>
+        </div>
+        <p>Lets your active AI assistant search live web information, read webpage articles, and optionally automate JavaScript sites when enabled in <strong>Plugins -&gt; Web Browser</strong> (requires an active chat model).</p>
+        <div class="guide-grid">
+          <div class="guide-card">
+            <h3>Lightweight Mode (Built-in Out of the Box)</h3>
+            <p>Uses zero external runtimes. Combines web search (<code>web_search</code>) and clean HTML text + link extraction (<code>web_read_page</code>) for docs, news, and static articles immediately after enabling the plugin.</p>
+          </div>
+          <div class="guide-card">
+            <h3>Interactive Browser Mode (Optional Playwright)</h3>
+            <p>Click <strong>Create Isolated Venv</strong> under Web Browser to install Playwright in <code>browser_runtime</code> (reusing desktop Edge/Chrome if available). Unlocks <code>web_browser_action</code> for JS-rendered pages, clicking, filling inputs, scrolling, and capturing webpage screenshots directly into chat.</p>
+          </div>
+        </div>
+        <div class="guide-note">Security Guard: Private and loopback URLs (<code>localhost</code>, <code>127.0.0.1</code>, LAN IPs) are blocked by default to protect local services unless you explicitly enable <strong>Allow local network URLs</strong>.</div>
+      </section>
+
+      <section id="plugin-audio-stt" class="guide-section">
+        <div class="guide-section-head">
+          <h2>Text to Audio &amp; Audio to Text (Isolated Python &amp; Colab)</h2>
+          <span class="guide-tag">#plugin-audio-stt</span>
+        </div>
+        <p>Speech neural frameworks require heavy PyTorch dependencies that are kept outside the standalone executable inside isolated AppData virtual environments or remote GPU endpoints.</p>
+        <div class="guide-grid">
+          <div class="guide-card">
+            <h3>3 Runtime Choices for Audio / STT</h3>
+            <p><strong>1. Create Isolated Venv:</strong> Builds an isolated venv inside AppData using Python 3.11+ on your system.<br/><strong>2. Browse Folder:</strong> Point to an existing <code>venv</code>, <code>python_embeded</code>, or <code>whisper-cli.exe</code> folder.<br/><strong>3. Colab / HTTP URL:</strong> Connect a remote OpenAI-compatible speech or Whisper endpoint. Windows SAPI built-in voices also work out of the box for Text to Audio.</p>
+          </div>
+          <div class="guide-card">
+            <h3>Short Waveforms vs Long Audio Cards</h3>
+            <p>Voice uploads up to 60 seconds display with an interactive waveform scrubber; longer audio stays lightweight as file cards. Both can transcribe automatically when Audio to Text auto-transcribe is enabled, or on demand via <code>@stt</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="plugin-embeddings-handoff" class="guide-section">
+        <div class="guide-section-head">
+          <h2>Text Embedding &amp; Memory Handoff</h2>
+          <span class="guide-tag">#plugin-embeddings-handoff</span>
+        </div>
+        <p>Converts text and source files into semantic vectors for similarity checks (<code>compute_embedding</code>) and concept search across project files (<code>semantic_search</code>) via your active AI assistant.</p>
+        <div class="guide-grid">
+          <div class="guide-card">
+            <h3>Manual Model Registration</h3>
+            <p>Register embedding <code>.gguf</code> models manually in <strong>Plugins -&gt; Text Embedding</strong>. A single registered model is used automatically; registering 2 or more reveals radio/toggle selectors.</p>
+          </div>
+          <div class="guide-card">
+            <h3>Smart Memory Handoff</h3>
+            <p>Under <strong>Settings -&gt; Memory Handoff</strong>, pick <strong>Auto (Smart VRAM)</strong>, <strong>Unload Chat LLM First</strong> (for 4 to 8 GB VRAM GPUs before running heavy image/audio plugins), or <strong>Keep All Loaded</strong> (for 12+ GB VRAM), plus whether to auto-reload your chat model right after.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="settings-engine-cache" class="guide-section">
+        <div class="guide-section-head">
+          <h2>AI Engine, Startup Cache &amp; Archive</h2>
+          <span class="guide-tag">#settings-engine-cache</span>
+        </div>
+        <p><code>llama-server.exe</code> runs GGUF models locally across NVIDIA, AMD, Intel, or CPU hardware and exposes a fast local HTTP API. Unlike Ollama, <code>alternatives</code> indexes models directly from your existing folders without duplicating huge files.</p>
+        <div class="guide-grid">
+          <div class="guide-card">
+            <h3>Fast Startup Snapshot Cache</h3>
+            <p><code>startup_cache.json</code> and a lightweight UI boot snapshot restore your last active conversation immediately on launch, while hardware bars, model checks, and plugin statuses refresh silently in the background.</p>
+          </div>
+          <div class="guide-card">
+            <h3>Storage, Logs &amp; Archive</h3>
+            <p>Conversations persist inside <code>AppData\Local\Alternatives\history.db</code>. Clear temporary upload files and logs in <strong>Settings -&gt; Storage &amp; Cache</strong>, and search, restore, or permanently erase archived chats at the bottom of Settings.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="plugin-forecast" class="guide-section">
+        <div class="guide-section-head">
+          <h2>Time-Series Prediction Plugin</h2>
+          <span class="guide-tag">#plugin-forecast</span>
+        </div>
+        <p>
+          Forecast future numeric steps from chat messages, CSV, TSV, or JSON datasets, producing a PNG plot and P10/P50/P90 uncertainty quantiles through your active chat AI assistant. No forecasting weights or built-in prediction model ship bundled by default.
+        </p>
+        <h3>Prediction Modes (Switch Anytime)</h3>
+        <ul>
+          <li><strong>Local Model Folder:</strong> Click <strong>+ Target Folder…</strong> and point to your own downloaded forecasting model directory. Only after a folder is targeted does <code>alternatives</code> inspect <code>config.json</code> and weight files (<code>.safetensors</code>, <code>.bin</code>, <code>.pt</code>, or <code>.ckpt</code>) to check model compatibility (such as TimesFM or Chronos) and set up the matching isolated Python venv.</li>
+          <li><strong>Remote / Colab API:</strong> Offload time-series inference to a remote Colab/HTTP endpoint so no local model weights or VRAM are needed.</li>
+        </ul>
+        <div class="guide-note">
+          Attach a <code>.csv</code>, <code>.tsv</code>, or <code>.json</code> file (or include sequential numbers in chat) and ask your active AI assistant to forecast it using <code>forecast_timeseries</code>.
+        </div>
+      </section>
+
+      <section id="troubleshooting" class="guide-section">
+        <div class="guide-section-head">
+          <h2>Troubleshooting &amp; Recovery Scenarios</h2>
+          <span class="guide-tag">#troubleshooting</span>
+        </div>
+        <p>Practical fixes for the most common local model, VRAM, plugin runtime, SSL network, and UI edge cases.</p>
+
+        <table class="guide-table">
+          <thead>
+            <tr>
+              <th>Symptom / Issue</th>
+              <th>Likely Cause</th>
+              <th>What To Do</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Model stuck on "Loading…" or crashes on load</strong></td>
+              <td>Context length or GPU layers exceed available VRAM + RAM, or an old <code>llama-server.exe</code> remained alive after a force-close.</td>
+              <td>In <strong>Models -&gt; Presets</strong>, lower <code>ctx_size</code> to <code>8192</code> or <code>16384</code>, keep <code>kv_cache_type = q8_0</code> + <code>flash_attn = On</code>, and lower <code>n_gpu_layers</code> (e.g. 18 to 24 on 4 GB VRAM). Check <code>%LOCALAPPDATA%\Alternatives\logs\llama-server.log</code> and close any orphaned <code>llama-server.exe</code> in Task Manager.</td>
+            </tr>
+            <tr>
+              <td><strong>Model pill turns grey ("Model unloaded (VRAM free)")</strong></td>
+              <td><strong>Memory Handoff</strong> freed GPU VRAM for ComfyUI, Audio, or STT, or the engine stopped cleanly.</td>
+              <td>Expected behavior on 4 to 8 GB GPUs. Re-select your model in the bottom picker when ready, or enable automatic LLM reload under <strong>Settings -&gt; Memory Handoff</strong>.</td>
+            </tr>
+            <tr>
+              <td><strong>Chat seems stuck on "Thinking…" or slow plugin call</strong></td>
+              <td>An external worker, local HTTP endpoint, or network socket is taking too long.</td>
+              <td>Click the <strong>Pause</strong> square icon in the composer. If the worker does not exit after ~2.2 seconds, the button becomes <strong>Force Stop</strong> (red cross square), and the backend watchdog also cancels blocked runs at 3.5 seconds so the chat unlocks without closing the app.</td>
+            </tr>
+            <tr>
+              <td><strong>Typing <code>@au</code> + Enter sends too early</strong></td>
+              <td>Tag hint popup was still open or only the bare tag was entered without spoken/prompt text.</td>
+              <td>Pressing <code>Tab</code> or <code>Enter</code> while the hint popup is visible completes <code>@audio </code> cleanly without submitting. Pressing <code>Esc</code> dismisses the popup. Bare tags like <code>@audio</code>, <code>@comfy</code>, <code>@embed</code>, or <code>@web</code> with no text are kept in the input box instead of sending empty turns.</td>
+            </tr>
+            <tr>
+              <td><strong>Audio error: <code>No module named 'torch'</code> or incomplete venv</strong></td>
+              <td>A <code>venv</code> folder exists inside <code>audio_runtime</code>, but required packages were not installed into <code>Lib\site-packages</code>.</td>
+              <td>Open <strong>Plugins -&gt; Text to Audio</strong> and click <strong>Install Packages</strong> (missing packages auto-fill), or switch <strong>Audio Backend</strong> to <strong>Windows Built-in Voice</strong>. Note that <code>Auto</code> mode also falls back to Windows Voice on runtime failure, and new venv installs now run an import verification test before marking Ready. Inspect <code>logs\audio_worker.log</code> for details.</td>
+            </tr>
+            <tr>
+              <td><strong>Web search fails with SSL <code>Hostname mismatch</code></strong></td>
+              <td>Your ISP or network DNS intercepts <code>html.duckduckgo.com</code>, returning a mismatched TLS certificate.</td>
+              <td><code>alternatives</code> automatically injects Windows OS root certificates (<code>truststore</code>) and falls back from <strong>DuckDuckGo</strong> to <strong>Bing</strong> and <strong>Wikipedia OpenSearch</strong>. Check if a VPN/proxy or firewall is blocking outbound HTTPS.</td>
+            </tr>
+            <tr>
+              <td><strong>ComfyUI shows "Initializing database…" or empty workflows</strong></td>
+              <td>First launch initializes SQLite/nodes inside ComfyUI, or checkpoints/LoRAs were placed outside indexed paths.</td>
+              <td>Allow the initial startup stage to finish (progress &amp; short log status update beside Server Status). Register checkpoints and LoRAs directly in <strong>Plugins -&gt; Text to Image</strong>; files stay in place via <code>comfy_extra_paths.yaml</code> without being moved or mixed with LLM <code>.gguf</code> models.</td>
+            </tr>
+            <tr>
+              <td><strong>Cannot attach images with <code>+</code> in chat</strong></td>
+              <td>No vision <code>mmproj</code> adapter is paired with the active local <code>.gguf</code> model.</td>
+              <td>Open <strong>Models</strong> (or model settings) and attach the matching <code>*mmproj*.gguf</code> beside your language model, then reload it.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="guide-note">
+          <strong>Diagnostic Logs &amp; Reset Location:</strong> Runtime logs live in <code>%LOCALAPPDATA%\Alternatives\logs\</code> (<code>app.log</code>, <code>llama-server.log</code>, <code>audio_worker.log</code>). History, settings, and uploads live inside <code>%LOCALAPPDATA%\Alternatives\</code> so upgrading or reinstalling never wipes your chats.
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const tocLinks = Array.from(document.querySelectorAll(".guide-toc a"));
+      const sections = Array.from(document.querySelectorAll(".guide-section"));
+      const searchInput = document.getElementById("guide-search");
+
+      function highlightHash() {
+        const id = (window.location.hash || "").replace(/^#/, "");
+        sections.forEach((sec) => {
+          sec.classList.toggle("is-targeted", Boolean(id && sec.id === id));
+        });
+        tocLinks.forEach((a) => {
+          a.classList.toggle("is-active", Boolean(id && a.getAttribute("href") === "#" + id));
+        });
+        if (id) {
+          const el = document.getElementById(id);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      window.addEventListener("hashchange", highlightHash);
+      window.addEventListener("DOMContentLoaded", highlightHash);
+      if (document.readyState !== "loading") highlightHash();
+
+      if (searchInput) {
+        searchInput.addEventListener("input", () => {
+          const q = (searchInput.value || "").trim().toLowerCase();
+          sections.forEach((sec) => {
+            const text = (sec.textContent || "").toLowerCase();
+            sec.style.display = !q || text.includes(q) ? "" : "none";
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

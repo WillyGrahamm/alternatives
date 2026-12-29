@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <link rel="icon" type="image/svg+xml" href="/assets/alternativesico.svg" />
+  <link rel="alternate icon" href="/assets/alternatives.ico" />
+  <title>404 — Page Not Found | alternatives</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <style>
+    .not-found-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--color-light);
+    }
+    .not-found-card {
+      max-width: 460px;
+      width: 100%;
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+      background: var(--color-surface);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .not-found-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--color-dark);
+      font-family: var(--font-title);
+      font-weight: 700;
+    }
+    .not-found-card h1 {
+      margin: 4px 0 0 0;
+      font-size: 20px;
+    }
+    .not-found-card p {
+      margin: 0;
+      color: var(--color-dark-muted);
+      font-size: 14px;
+    }
+    .not-found-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <main class="not-found-wrap">
+    <section class="not-found-card">
+      <div class="not-found-brand">
+        <svg width="28" height="22" viewBox="0 0 123 94" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M13.1107 1.5H86.1107L120.111 92H98.6107L70.6107 23.1475H22.1107L13.1107 1.5Z" stroke-width="3" stroke="currentColor"/>
+          <path d="M29.1107 92H48.6107L66.6107 36H48.6107L29.1107 92Z" fill="currentColor" stroke-width="3" stroke="currentColor"/>
+          <path d="M2.11066 91.5H21.6107L39.6107 35.5H21.6107L2.11066 91.5Z" fill="currentColor" stroke-width="3" stroke="currentColor"/>
+        </svg>
+        <span>alternatives</span>
+      </div>
+      <div>
+        <span class="pill pill-neutral">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 8v4M12 16h.01"/>
+          </svg>
+          404 · Not Found
+        </span>
+      </div>
+      <h1>Page not found</h1>
+      <p>The requested address does not exist on the local alternatives server. Return to Workspace to continue chatting or configure models.</p>
+      <div class="not-found-actions">
+        <a href="/" class="btn btn-primary" style="text-decoration:none;">Back to Workspace</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

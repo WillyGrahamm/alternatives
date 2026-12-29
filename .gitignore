@@ -1,0 +1,49 @@
+# Python caches & virtual environments
+__pycache__/
+app/_ui_packed.py
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+venv/
+.venv/
+env/
+
+# PyInstaller & Windows Installer artifacts (upload compiled binaries to GitHub Releases instead)
+build/
+build_c/
+dist/
+installer_out/
+*.spec.bak
+*.pyd
+
+# Heavy local runtimes & user data (stored locally or downloaded separately)
+splash/
+ComfyUI_windows_portable/
+runtime/
+audio_runtime/
+stt_runtime/
+browser_runtime/
+forecast_runtime/
+comfyui/
+uploads/
+snapshots/
+logs/
+instance.json
+startup_cache.json
+*.gguf
+*.safetensors
+*.ckpt
+*.onnx
+*.db
+*.sqlite
+*.log
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+.env

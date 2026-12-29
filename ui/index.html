@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="icon" type="image/svg+xml" href="/assets/alternativesico.svg" />
+  <link rel="alternate icon" href="/assets/alternatives.ico" />
+  <title>alternatives</title>
+  <script>
+    (function () {
+      try {
+        var m = document.cookie.match(/(?:^|;\s*)alt_onb=([01])/);
+        var ls = localStorage.getItem("alt_onboarding_done");
+        if (m && m[1] === "0") {
+          document.documentElement.classList.add("alt-preboot-onboard");
+        } else if (!m && ls !== "1") {
+          document.documentElement.classList.add("alt-preboot-hold");
+        }
+      } catch (_e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <!-- First-run Onboarding Overlay: Screen 1 (inline name prompt) -> Screen 2 (welcome to alternatives) -->
+  <div id="onboarding-overlay" class="onboarding-overlay hidden" role="dialog" aria-modal="true" aria-label="Welcome onboarding">
+    <canvas id="onboard-slash-bg" class="onboard-slash-canvas" aria-hidden="true"></canvas>
+
+    <div id="onboard-step-1" class="onboarding-inline-stage">
+      <div id="onboard-prompt-line" class="onboard-prompt-line is-fading-in">
+        <span class="onboard-prompt-text">What are we gonna build,</span>
+        <input id="onboard-first-name" class="onboard-inline-input" type="text" placeholder="First name" autocomplete="given-name" aria-label="First name" />
+        <input id="onboard-last-name" class="onboard-inline-input" type="text" placeholder="Last name" autocomplete="family-name" aria-label="Last name" />
+        <span class="onboard-prompt-text">?</span>
+      </div>
+      <p id="onboard-error" class="onboard-error-text hidden">Please enter your first name to continue.</p>
+      <div class="onboard-actions">
+        <button id="btn-onboard-continue" type="button" class="btn btn-primary onboard-pill-btn">Continue</button>
+      </div>
+    </div>
+
+    <div id="onboard-step-2" class="onboarding-welcome-stage hidden">
+      <h1 id="onboard-welcome-brand" class="onboard-brand-hero">welcome to alternatives</h1>
+      <div id="onboard-welcome-actions" class="onboard-actions is-revealed">
+        <button id="btn-onboard-enter" type="button" class="btn btn-primary onboard-pill-btn">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Edge/Corner Resize Handles (desktop frameless mode only) -->
+    <div id="win-resize-handles" class="win-resize-handles hidden" aria-hidden="true">
+      <div class="win-edge edge-n" data-edge="n"></div>
+      <div class="win-edge edge-s" data-edge="s"></div>
+      <div class="win-edge edge-e" data-edge="e"></div>
+      <div class="win-edge edge-w" data-edge="w"></div>
+      <div class="win-edge edge-nw" data-edge="nw"></div>
+      <div class="win-edge edge-ne" data-edge="ne"></div>
+      <div class="win-edge edge-sw" data-edge="sw"></div>
+      <div class="win-edge edge-se" data-edge="se"></div>
+    </div>
+
+    <!-- Minimalist Top Bar (integrated desktop titlebar + navigation) -->
+    <header class="top-header">
+      <div class="header-main">
+        <div class="brand-row">
+          <div class="brand-title">
+            <button id="btn-brand-scramble" type="button" class="brand-logo-link" aria-label="alternatives">
+              <svg class="brand-logo" width="18" height="14" viewBox="0 0 123 94" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M13.1107 1.5H86.1107L120.111 92H98.6107L70.6107 23.1475H22.1107L13.1107 1.5Z" stroke-width="4.5" stroke="currentColor"/>
+                <path d="M29.1107 92H48.6107L66.6107 36H48.6107L29.1107 92Z" fill="currentColor" stroke-width="4.5" stroke="currentColor"/>
+                <path d="M2.11066 91.5H21.6107L39.6107 35.5H21.6107L2.11066 91.5Z" fill="currentColor" stroke-width="4.5" stroke="currentColor"/>
+              </svg>
+              <span id="brand-name-text" class="brand-name">alternatives</span>
+            </button>
+          </div>
+          <div id="header-drag-strip" class="header-drag-strip pywebview-drag-region" aria-hidden="true"></div>
+          <div class="brand-row-right">
+            <div id="window-controls" class="window-controls hidden" aria-label="Window controls">
+              <button id="btn-win-min" type="button" class="win-ctrl-btn" title="Minimize" aria-label="Minimize window">
+                <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                  <path d="M2 6h8" />
+                </svg>
+              </button>
+              <button id="btn-win-max" type="button" class="win-ctrl-btn" title="Maximize" aria-label="Maximize window">
+                <svg id="win-max-icon" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+                  <rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1" />
+                </svg>
+              </button>
+              <button id="btn-win-close" type="button" class="win-ctrl-btn is-close" title="Close" aria-label="Close window">
+                <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+                  <path d="M2.5 2.5l7 7M9.5 2.5l-7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <nav class="tab-bar" aria-label="Primary navigation">
+          <button class="tab-btn active" data-tab="workspace">Workspace</button>
+          <button class="tab-btn" data-tab="models">Models <span id="tab-models-count" class="tab-badge">0</span></button>
+          <button class="tab-btn" data-tab="plugins">Plugins <span id="tab-comfy-dot" class="status-dot"></span></button>
+          <button class="tab-btn" data-tab="settings">Settings</button>
+          <div id="tabbar-drag-strip" class="header-drag-strip pywebview-drag-region" aria-hidden="true"></div>
+        </nav>
+      </div>
+    </header>
+
+    <!-- TAB 1: WORKSPACE -->
+    <main id="tab-workspace" class="tab-panel active">
+      <div id="workspace-grid" class="workspace-grid">
+        <aside id="sidebar" class="sidebar">
+          <div class="sidebar-top-bar">
+            <span class="sidebar-brand-label">Workspace</span>
+            <div class="sidebar-head-actions">
+              <button id="btn-sidebar-new" class="link-btn">+ New</button>
+              <button id="btn-collapse-sidebar" type="button" class="icon-btn-flat" title="Collapse sidebar" aria-label="Collapse sidebar">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="18" height="18" x="3" y="3" rx="2"/>
+                  <path d="M9 3v18"/>
+                  <path d="m16 15-3-3 3-3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="sidebar-search-wrap">
+            <div class="sidebar-search-bar">
+              <svg class="sidebar-search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="m21 21-4.3-4.3"/>
+              </svg>
+              <input id="sidebar-search-input" type="text" placeholder="Search conversations…" autocomplete="off" aria-label="Search conversations" />
+              <button id="btn-sidebar-search-clear" type="button" class="icon-btn-flat sidebar-search-clear hidden" title="Clear search" aria-label="Clear search">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 6 6 18M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="sidebar-tree-wrap" class="sidebar-tree-wrap">
+            <div id="session-list" class="session-tree">
+              <div class="empty-muted">No conversations or projects yet.</div>
+            </div>
+          </div>
+
+          <div id="project-files-card" class="sidebar-section sidebar-files-panel hidden">
+            <div class="sidebar-head">
+              <span>Project files</span>
+              <button id="btn-refresh-files" class="link-btn">Refresh</button>
+            </div>
+            <div id="project-root-label" class="mono-sub"></div>
+            <div id="project-files-list" class="file-tree"></div>
+          </div>
+        </aside>
+
+        <!-- Draggable Resizer Handle -->
+        <div id="sidebar-resizer" class="sidebar-resizer" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" title="Drag to resize sidebar"></div>
+
+        <section class="chat-stage">
+          <!-- Floating expand button shown only when sidebar is collapsed on Mode Chooser -->
+          <div id="chooser-top-strip" class="chooser-top-strip hidden">
+            <button id="btn-expand-sidebar-chooser" type="button" class="btn btn-xs btn-outline" title="Show sidebar">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="18" height="18" x="3" y="3" rx="2"/>
+                <path d="M9 3v18"/>
+                <path d="m14 9 3 3-3 3"/>
+              </svg>
+              <span>Sessions</span>
+            </button>
+          </div>
+
+          <!-- Initial Workspace Loader (prevents Mode Chooser flicker while restoring session) -->
+          <div id="workspace-boot-loader" class="workspace-boot-loader">
+            <canvas class="seq2-canvas" width="80" height="80" aria-hidden="true"></canvas>
+            <span id="workspace-boot-text" class="workspace-boot-text">Restoring workspace…</span>
+          </div>
+
+          <!-- Mode Chooser -->
+          <div id="mode-chooser" class="mode-chooser hidden">
+            <canvas id="chooser-slash-bg" class="chat-empty-slash-canvas hidden" aria-hidden="true"></canvas>
+            <div class="chooser-inner">
+              <div class="chooser-brand">
+                <svg width="42" height="32" viewBox="0 0 123 94" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path d="M13.1107 1.5H86.1107L120.111 92H98.6107L70.6107 23.1475H22.1107L13.1107 1.5Z" stroke-width="3" stroke="currentColor"/>
+                  <path d="M29.1107 92H48.6107L66.6107 36H48.6107L29.1107 92Z" fill="currentColor" stroke-width="3" stroke="currentColor"/>
+                  <path d="M2.11066 91.5H21.6107L39.6107 35.5H21.6107L2.11066 91.5Z" fill="currentColor" stroke-width="3" stroke="currentColor"/>
+                </svg>
+              </div>
+              <h1 class="title-with-help">Choose session mode <a class="help-q-btn" href="/guide#workspace-modes" data-guide="workspace-modes" title="Guide: Chat Only, Project Mode &amp; Undo">?</a></h1>
+              <p class="subtitle">
+                Start a Chat Only session for conversation and file attachments, or Project Mode to scope AI control strictly inside one project folder.
+              </p>
+
+              <div class="chooser-cards">
+                <div class="chooser-card">
+                  <h3>Chat &amp; Documents</h3>
+                  <p>
+                    Conversation with attached <code>.txt</code>, <code>.md</code>, code, <code>.pdf</code>, audio, and images (when <code>mmproj</code> is paired).
+                  </p>
+                  <button id="btn-start-chat" class="btn btn-primary chooser-cta-btn">Start Chat Only</button>
+                </div>
+
+                <div class="chooser-card">
+                  <h3>Project Mode</h3>
+                  <p>
+                    Scope AI file tools and commands strictly inside one chosen project directory.
+                  </p>
+                  <div class="folder-input-row chooser-folder-row">
+                    <input id="input-project-path" type="text" placeholder="Example: D:\Projects\my-app" />
+                    <button id="btn-browse-folder" type="button" class="btn btn-outline btn-sm">Browse…</button>
+                  </div>
+                  <button id="btn-start-project" class="btn btn-primary chooser-cta-btn">Start Project Mode</button>
+                </div>
+              </div>
+
+              <div id="chooser-warning" class="inline-alert hidden"></div>
+            </div>
+          </div>
+
+          <!-- Active Chat View -->
+          <div id="chat-view" class="chat-view hidden">
+            <div class="chat-bar">
+              <div class="chat-bar-left">
+                <button id="btn-expand-sidebar-chat" type="button" class="icon-btn-flat hidden" title="Show sidebar" aria-label="Show sidebar">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="18" height="18" x="3" y="3" rx="2"/>
+                    <path d="M9 3v18"/>
+                    <path d="m14 9 3 3-3 3"/>
+                  </svg>
+                </button>
+                <span id="active-session-title" class="chat-title">Session</span>
+                <span id="active-scope-path" class="mono-sub"></span>
+              </div>
+              <div class="chat-bar-right">
+                <button id="btn-go-settings" class="btn btn-sm btn-outline">Settings</button>
+              </div>
+            </div>
+
+            <div class="chat-feed-wrap">
+              <canvas id="chat-empty-slash-bg" class="chat-empty-slash-canvas hidden" aria-hidden="true"></canvas>
+              <div id="messages-feed" class="messages-feed"></div>
+            </div>
+
+            <!-- Inline Approval Bar -->
+            <div id="approval-banner" class="approval-banner hidden">
+              <div class="approval-info">
+                <span class="pill pill-amber">Approval Required</span>
+                <strong id="approval-tool-name">run_command</strong>
+                <pre id="approval-args-preview" class="code-mini"></pre>
+              </div>
+              <div class="approval-actions">
+                <button id="btn-deny-tool" class="btn btn-outline btn-sm">Deny</button>
+                <button id="btn-approve-tool" class="btn btn-primary btn-sm">Allow</button>
+              </div>
+            </div>
+
+            <!-- Tracked Project File Changes Summary Bar -->
+            <div id="session-changes-bar" class="session-changes-bar hidden">
+              <div id="session-changes-head" class="session-changes-head" role="button" tabindex="0" aria-expanded="false">
+                <div class="session-changes-left">
+                  <span id="session-changes-summary" class="session-changes-title">0 files changed</span>
+                  <span id="session-changes-added" class="diff-count-add">+0</span>
+                  <span id="session-changes-removed" class="diff-count-del">-0</span>
+                  <svg class="changes-fold-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </div>
+                <button id="btn-review-changes" type="button" class="btn btn-xs btn-outline">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6"/><path d="M9 11h6"/></svg>
+                  <span>Review</span>
+                </button>
+              </div>
+              <div id="session-changes-list" class="session-changes-list hidden"></div>
+            </div>
+
+            <!-- Composer with + and Model Picker Pill -->
+            <div class="composer-wrap" id="drop-zone">
+              <div id="pending-attachments" class="attachment-chips hidden"></div>
+              <button id="composer-tag-hint" type="button" class="tag-hint-bar hidden">
+              <div class="composer-tag-bar-inner" style="display:flex;align-items:center;gap:8px;width:100%;">
+                <span class="pill pill-check">@comfy</span>
+                <span id="composer-tag-hint-text">Send prompt directly to Text to Image workflow (ComfyUI)</span>
+                <span class="muted-hint" style="margin-left:auto;font-size:11px;">Tab / Enter</span>
+              </div>
+              </button>
+              <div class="composer-box">
+                <textarea
+                  id="composer-input"
+                  rows="2"
+                  placeholder="Ask anything or drag .txt / .md / .pdf files here…"
+                ></textarea>
+
+                <div class="composer-toolbar">
+                  <div class="composer-left">
+                    <label id="btn-attach-label" class="icon-circle-btn" title="Attach .txt, .md, code, or .pdf">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 5v14M5 12h14"/>
+                      </svg>
+                      <input id="file-input" type="file" multiple hidden accept=".txt,.md,.markdown,.py,.js,.ts,.json,.csv,.yaml,.yml,.log,.pdf,.html,.css,.sql,.ps1,.bat,.wav,.mp3,.ogg,.flac,.m4a,.aac,.webm,.opus" />
+                    </label>
+
+                    <!-- Model Picker Pill -->
+                    <div class="model-picker-anchor">
+                      <button
+                        id="btn-model-pill"
+                        type="button"
+                        class="model-pill-btn"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                      >
+                        <span id="model-pill-dot" class="status-dot"></span>
+                        <span id="model-pill-label">Select Model</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="m6 9 6 6 6-6"/>
+                        </svg>
+                      </button>
+
+                      <div id="model-popover" class="model-popover hidden" role="listbox" aria-label="Select local model">
+                        <div class="popover-head">
+                          <span>Select Model</span>
+                          <span id="popover-hw-mini" class="mono-sub"></span>
+                        </div>
+                        <div id="model-popover-list" class="popover-list"></div>
+                        <div class="popover-foot">
+                          <button id="btn-popover-settings" type="button" class="link-btn">
+                            + Add models or configure presets
+                          </button>
+                          <button id="btn-popover-stop-engine" type="button" class="link-btn danger-text hidden" title="Unload active model">
+                            Unload
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <span id="model-status-hint" class="muted-hint"></span>
+                  </div>
+
+                  <div class="composer-right-actions">
+                    <button id="btn-queue-msg" type="button" class="composer-icon-btn outline hidden" title="Queue this typed message to send after current turn" aria-label="Queue message">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12M4 12h12M4 18h7M17 15v6M14 18h6"/></svg>
+                    </button>
+                    <button id="btn-send" type="button" class="composer-icon-btn primary" title="Send message" aria-label="Send message">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 2: MODELS & PRESETS -->
+    <main id="tab-models" class="tab-panel">
+      <div class="settings-container">
+        <div class="settings-page-head">
+          <h1>Models</h1>
+          <p class="muted-hint">Manage local <code>.gguf</code> models, attach <code>mmproj</code> vision files, and build per-model Engine/Memory and Sampling presets.</p>
+        </div>
+
+        <section class="settings-section">
+          <div class="settings-section-head">
+            <h2 class="title-with-help">Model Registry &amp; Global Defaults <a class="help-q-btn" href="/guide#models-mmproj" data-guide="models-mmproj" title="Guide: GGUF Models, mmproj Vision &amp; GPU Fit">?</a></h2>
+            <p class="muted-hint">Models without custom presets load using these default Engine &amp; Memory settings.</p>
+          </div>
+
+          <div class="settings-group">
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-title">Add models</div>
+                <div class="setting-desc">Browse individual <code>.gguf</code> model files or import from a folder.</div>
+              </div>
+              <div class="setting-control btn-row">
+                <button id="btn-browse-model-file" type="button" class="btn btn-primary btn-sm">+ Browse Model…</button>
+                <button id="btn-import-folder" type="button" class="btn btn-outline btn-sm">Import Folder…</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-title">Default context length &amp; KV precision</div>
+                <div class="setting-desc">Set <code>q8_0</code> KV cache and Flash Attention to save VRAM on long sessions.</div>
+              </div>
+              <div class="setting-control btn-row">
+                <select id="select-context" class="compact-select" title="Default Context Size">
+                  <option value="4096">4,096</option>
+                  <option value="8192">8,192</option>
+                  <option value="16384" selected>16,384</option>
+                  <option value="32768">32,768</option>
+                </select>
+                <select id="select-kv-quant" class="compact-select" title="Default KV Cache Precision">
+                  <option value="q8_0" selected>q8_0</option>
+                  <option value="f16">f16</option>
+                  <option value="q4_0">q4_0</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="setting-row clickable-row">
+              <div class="setting-info">
+                <div class="setting-title">Default Flash Attention (-fa)</div>
+                <div class="setting-desc">Required for <code>q8_0</code> KV compression and faster long-context processing.</div>
+              </div>
+              <div class="setting-control">
+                <input id="select-flash-attn" type="checkbox" class="toggle-switch" checked />
+              </div>
+            </label>
+          </div>
+
+          <div id="add-model-feedback" class="inline-alert hidden"></div>
+
+          <div id="settings-models-table-wrap" class="table-wrap hidden">
+            <table class="hf-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Vision (mmproj)</th>
+                  <th>Size</th>
+                  <th>Est. Memory</th>
+                  <th>GPU Fit</th>
+                  <th class="col-action">Action</th>
+                </tr>
+              </thead>
+              <tbody id="settings-models-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Per-Model Preset Builder -->
+        <section id="model-preset-section" class="settings-section hidden">
+          <div class="settings-section-head row-between">
+            <div>
+              <h2 class="title-with-help">Model Presets <a class="help-q-btn" href="/guide#presets" data-guide="presets" title="Guide: Engine/Memory &amp; Sampling Presets">?</a></h2>
+              <p class="muted-hint">Save named profiles (for example Low, Medium, Coding, Casual) per model. Submenus only appear for models that have saved presets.</p>
+            </div>
+            <div class="setting-control">
+              <select id="preset-target-model" class="compact-select" style="max-width:290px;"></select>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="setting-row-block">
+              <div class="engine-setup-row">
+                <div>
+                  <div class="setting-title">Saved Presets for Selected Model</div>
+                  <div id="preset-list-hint" class="setting-desc">Select a preset to edit or add a new one below.</div>
+                </div>
+                <div class="btn-row">
+                  <button id="btn-preset-tpl-coding" type="button" class="btn btn-xs btn-outline">+ Coding Template</button>
+                  <button id="btn-preset-tpl-casual" type="button" class="btn btn-xs btn-outline">+ Casual Template</button>
+                  <button id="btn-preset-tpl-lowvram" type="button" class="btn btn-xs btn-outline">+ Low VRAM Template</button>
+                </div>
+              </div>
+              <div id="model-presets-list" class="t2i-asset-list"></div>
+            </div>
+
+            <div class="setting-row-block">
+              <div class="engine-setup-row">
+                <div>
+                  <div id="preset-editor-title" class="setting-title">Create New Preset</div>
+                  <div class="setting-desc">Configure Engine/Memory and Sampling parameters, then Save Preset.</div>
+                </div>
+                <div class="btn-row">
+                  <button id="btn-preset-new" type="button" class="btn btn-xs btn-outline">Reset / New</button>
+                </div>
+              </div>
+
+              <div class="preset-form-name-row">
+                <label for="preset-name-input">Preset Name</label>
+                <input id="preset-name-input" type="text" placeholder="e.g. Coding, Santai, Low, High, Extra High" />
+              </div>
+
+              <div class="preset-grid-two">
+                <div class="preset-col-box">
+                  <div class="preset-col-title">Engine &amp; Memory</div>
+                  <div class="preset-field">
+                    <label for="preset-ngl-mode">n_gpu_layers (-ngl)</label>
+                    <div class="btn-row">
+                      <select id="preset-ngl-mode" class="compact-select" style="flex:1;">
+                        <option value="auto">Auto (Estimate)</option>
+                        <option value="-1">All Layers (-1 / Cloud)</option>
+                        <option value="custom">Custom Layer Count</option>
+                      </select>
+                      <input id="preset-ngl-custom" type="number" min="0" max="200" value="20" class="hidden" style="width:74px;" title="Layers offloaded to GPU" />
+                    </div>
+                  </div>
+                  <div class="preset-field">
+                    <label for="preset-ctx">ctx_size (-c)</label>
+                    <select id="preset-ctx" class="compact-select">
+                      <option value="4096">4,096</option>
+                      <option value="8192">8,192</option>
+                      <option value="16384" selected>16,384</option>
+                      <option value="32768">32,768</option>
+                      <option value="65536">65,536</option>
+                    </select>
+                  </div>
+                  <div class="preset-field">
+                    <label for="preset-kv">kv_cache_type (-ctk / -ctv)</label>
+                    <select id="preset-kv" class="compact-select">
+                      <option value="q8_0" selected>q8_0 (Saves ~50% KV VRAM)</option>
+                      <option value="f16">f16 (Full Precision)</option>
+                      <option value="q4_0">q4_0 (Ultra Compact)</option>
+                    </select>
+                  </div>
+                  <label class="preset-check-row">
+                    <span>flash_attn (-fa)</span>
+                    <input id="preset-fa" type="checkbox" class="toggle-switch" checked />
+                  </label>
+                </div>
+
+                <div class="preset-col-box">
+                  <div class="preset-col-title">Speaking Style &amp; Sampling</div>
+                  <div class="preset-field">
+                    <label for="preset-temp">temperature (0.2 Coding, 0.9 Casual)</label>
+                    <input id="preset-temp" type="number" step="0.05" min="0" max="2" value="0.60" />
+                  </div>
+                  <div class="preset-field">
+                    <label for="preset-min-p">min_p (Modern Noise Filter)</label>
+                    <input id="preset-min-p" type="number" step="0.01" min="0" max="1" value="0.05" />
+                  </div>
+                  <div class="preset-field">
+                    <label for="preset-repeat">repeat_penalty (1.05 - 1.10)</label>
+                    <input id="preset-repeat" type="number" step="0.01" min="0.8" max="2" value="1.05" />
+                  </div>
+                  <div class="preset-field">
+                    <label for="preset-max-tokens">max_tokens (Output Limit)</label>
+                    <input id="preset-max-tokens" type="number" step="128" min="128" max="32768" value="4096" />
+                  </div>
+                  <div class="preset-field">
+                    <label for="preset-reasoning">reasoning_effort (Thinking Budget)</label>
+                    <select id="preset-reasoning" class="compact-select">
+                      <option value="auto">Auto (Model Default)</option>
+                      <option value="off">Off (Fast Reply)</option>
+                      <option value="low">Low</option>
+                      <option value="medium">Medium</option>
+                      <option value="high">High (Deep Thinking)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="preset-actions-bar">
+                <span id="preset-save-status" class="muted-hint"></span>
+                <div class="btn-row">
+                  <button id="btn-preset-delete" type="button" class="btn btn-outline btn-sm danger-text hidden">Delete</button>
+                  <button id="btn-preset-save" type="button" class="btn btn-outline btn-sm">Save Preset</button>
+                  <button id="btn-preset-save-load" type="button" class="btn btn-primary btn-sm">Save &amp; Load Model</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 3: PLUGINS (Alphabetical: Audio to Text -> Text Embedding -> Text to Audio -> Text to Image -> Time-Series Prediction -> Web Browser) -->
+    <main id="tab-plugins" class="tab-panel">
+      <div class="settings-container">
+        <div class="settings-page-head">
+          <h1>Plugins</h1>
+          <p class="muted-hint">Standalone tags (<code>@comfy</code>, <code>@audio</code>, <code>@stt</code>) run directly even without an active chat model. Text Embedding, Time-Series Prediction, and Web Browser work through your active AI assistant.</p>
+        </div>
+
+        <section class="settings-section plugin-card-section" data-plugin-id="stt">
+          <div class="settings-group plugin-master-card" role="button" tabindex="0" aria-expanded="false">
+            <div class="plugin-master-main">
+              <div class="plugin-master-top">
+                <h2 class="title-with-help">Audio to Text <a class="help-q-btn" href="/guide#plugin-audio-stt" data-guide="plugin-audio-stt" title="Guide: Whisper Models, Isolated Python &amp; Waveform">?</a></h2>
+                <span id="plugin-stt-pill" class="pill pill-neutral hidden">Disabled</span>
+              </div>
+              <p class="muted-hint">Transcribe speech uploads and audio files into text via external <code>faster-whisper</code> (<code>model.bin</code>), <code>whisper.cpp</code>, or remote Colab API (auto or via <code>@stt</code>).</p>
+            </div>
+            <div class="plugin-master-controls">
+              <svg class="plugin-fold-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              <span class="plugin-toggle-hit">
+                <input id="cfg-stt-enabled" type="checkbox" class="toggle-switch" aria-label="Toggle Audio to Text" />
+              </span>
+            </div>
+          </div>
+
+          <div id="stt-plugin-body" class="plugin-children hidden">
+            <div class="plugin-child-head">
+              <h3>Speech Models (Whisper / faster-whisper)</h3>
+              <p class="muted-hint">Register your Whisper model folder (containing <code>model.bin</code> and <code>config.json</code>) or <code>.bin</code> file in place without copying.</p>
+            </div>
+
+            <div class="settings-group">
+              <div class="setting-row-block">
+                <div class="engine-setup-row">
+                  <div>
+                    <div class="setting-title">Whisper Models</div>
+                    <div class="setting-desc">1 model is used automatically; add more than 1 model to toggle between them.</div>
+                  </div>
+                  <div class="btn-row">
+                    <button id="btn-stt-add-folder" type="button" class="btn btn-xs btn-outline">+ Add Folder…</button>
+                    <button id="btn-stt-add-file" type="button" class="btn btn-xs btn-outline">+ Add File…</button>
+                  </div>
+                </div>
+                <div id="stt-models-list" class="t2i-asset-list"></div>
+              </div>
+            </div>
+
+            <div class="plugin-child-head">
+              <h3>STT Runtime &amp; Remote Server</h3>
+              <p id="plugin-stt-desc" class="muted-hint">Use an external runtime folder in AppData or connect a Google Colab Whisper endpoint.</p>
+            </div>
+
+            <div class="settings-group">
+              <div class="setting-row">
+                <div class="setting-info">
+                  <div class="setting-title">STT Backend &amp; Language</div>
+                  <div class="setting-desc">Choose local faster-whisper / whisper.cpp runtime or remote OpenAI-compatible <code>/v1/audio/transcriptions</code>.</div>
+                </div>
+                <div class="setting-control btn-row">
+                  <select id="cfg-stt-backend" class="compact-select">
+                    <option value="auto">Auto (Recommended)</option>
+                    <option value="faster_whisper">faster-whisper (Python)</option>
+                    <option value="whisper_cpp">whisper.cpp CLI</option>
+                    <option value="http">Remote / Colab API</option>
+                  </select>
+                  <select id="cfg-stt-lang" class="compact-select">
+                    <option value="auto">Auto Language</option>
+                    <option value="id">Indonesian (id)</option>
+                    <option value="en">English (en)</option>
+                    <option value="ja">Japanese (ja)</option>
+                  </select>
+                </div>
+              </div>
+
+              <label class="setting-row clickable-row">
+                <div class="setting-info">
+                  <div class="setting-title">Auto-transcribe audio attachments in Chat</div>
+                  <div class="setting-desc">Short audio (&le;60s) renders with an inline waveform; long files render lightly as file cards. Both are transcribed automatically when enabled.</div>
+                </div>
+                <div class="setting-control">
+                  <input id="cfg-stt-auto-uploads" type="checkbox" class="toggle-switch" checked />
+                </div>
+              </label>
+
+              <div class="setting-row-block">
+                <div class="engine-setup-row">
+                  <div>
+                    <div class="setting-title">STT Runtime Directory &amp; Server URL</div>
+                    <div id="plugin-stt-cache-path" class="setting-desc mono-sub"></div>
+                  </div>
+                  <div class="btn-row">
+                    <button id="btn-stt-open-cache" type="button" class="btn btn-outline btn-sm">Open Folder</button>
+                  </div>
+                </div>
+                <div class="comfy-location-fields">
+                  <div class="folder-input-row">
+                    <input id="cfg-stt-runtime-dir" type="text" placeholder="Default: AppData\Local\Alternatives\stt_runtime (venv or whisper-cli.exe)" />
+                    <button id="btn-browse-stt-runtime" type="button" class="btn btn-outline btn-sm">Browse…</button>
+                    <button id="btn-reset-stt-runtime" type="button" class="btn btn-outline btn-sm hidden">Use Default</button>
+                  </div>
+                  <div class="comfy-url-row">
+                    <label for="cfg-stt-url">Server URL</label>
+                    <input id="cfg-stt-url" type="text" placeholder="http://127.0.0.1:8881 or Google Colab tunnel https://..." />
+                  </div>
+                </div>
+                <div id="stt-requirements-list" class="req-checklist"></div>
+                <div id="stt-runtime-setup-row" class="runtime-setup-bar">
+                  <input id="cfg-stt-pip-pkg" type="text" value="faster-whisper" placeholder="Pip package (e.g. faster-whisper)" />
+                  <button id="btn-stt-setup-venv" type="button" class="btn btn-xs btn-outline">Create Isolated Venv</button>
+                  <span id="stt-setup-status" class="muted-hint"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-section plugin-card-section" data-plugin-id="embed">
+          <div class="settings-group plugin-master-card" role="button" tabindex="0" aria-expanded="false">
+            <div class="plugin-master-main">
+              <div class="plugin-master-top">
+                <h2 class="title-with-help">Text Embedding <a class="help-q-btn" href="/guide#plugin-embeddings-handoff" data-guide="plugin-embeddings-handoff" title="Guide: Vector Embeddings &amp; Semantic Search">?</a></h2>
+                <span id="plugin-embed-pill" class="pill pill-neutral hidden">Disabled</span>
+              </div>
+              <p class="muted-hint">Local vector embeddings (<code>nomic-embed</code>, <code>Qwen3-Embedding</code>, BGE) used by your active AI assistant for semantic project search and similarity.</p>
+            </div>
+            <div class="plugin-master-controls">
+              <svg class="plugin-fold-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              <span class="plugin-toggle-hit">
+                <input id="cfg-embed-enabled" type="checkbox" class="toggle-switch" aria-label="Toggle Text Embedding" />
+              </span>
+            </div>
+          </div>
+
+          <div id="embed-plugin-body" class="plugin-children hidden">
+            <div class="plugin-child-head">
+              <h3>Embedding Models &amp; Runtime</h3>
+              <p id="plugin-embed-desc" class="muted-hint">Add your embedding <code>.gguf</code> models manually. If 1 model is registered it is used automatically; add &gt;1 to toggle.</p>
+            </div>
+
+            <div class="settings-group">
+              <div class="setting-row">
+                <div class="setting-info">
+                  <div class="setting-title">Embedding Server</div>
+                  <div id="plugin-embed-status-desc" class="setting-desc">Add an embedding GGUF model below or enter a remote URL.</div>
+                </div>
+                <div class="setting-control btn-row">
+                  <button id="btn-embed-refresh" type="button" class="btn btn-xs btn-outline">Re-check</button>
+                  <button id="btn-embed-toggle" type="button" class="btn btn-primary btn-sm">Start Embedding</button>
+                </div>
+              </div>
+
+              <div class="setting-row-block">
+                <div class="engine-setup-row">
+                  <div>
+                    <div class="setting-title">Embedding Models (.gguf)</div>
+                    <div class="setting-desc">Manually add <code>.gguf</code> files (or folders). Single model activates automatically; 2+ models show toggle switches.</div>
+                  </div>
+                  <div class="btn-row">
+                    <button id="btn-embed-add-model" type="button" class="btn btn-xs btn-outline">+ Add Model…</button>
+                    <button id="btn-embed-add-folder" type="button" class="btn btn-xs btn-outline">+ Add Folder…</button>
+                  </div>
+                </div>
+                <div id="embed-models-list" class="t2i-asset-list"></div>
+                <div id="embed-requirements-list" class="req-checklist"></div>
+                <div class="comfy-url-row" style="margin-top:4px;">
+                  <label for="cfg-embed-url">External URL</label>
+                  <input id="cfg-embed-url" type="text" placeholder="Optional external / remote Colab /v1/embeddings endpoint" />
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-info">
+                  <div class="setting-title">Embedding Context Length</div>
+                  <div class="setting-desc">Maximum token chunk length per embedded snippet.</div>
+                </div>
+                <div class="setting-control">
+                  <select id="cfg-embed-ctx" class="compact-select">
+                    <option value="512">512</option>
+                    <option value="2048" selected>2,048</option>
+                    <option value="4096">4,096</option>
+                    <option value="8192">8,192</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-section plugin-card-section" data-plugin-id="t2a">
+          <div class="settings-group plugin-master-card" role="button" tabindex="0" aria-expanded="false">
+            <div class="plugin-master-main">
+              <div class="plugin-master-top">
+                <h2 class="title-with-help">Text to Audio <a class="help-q-btn" href="/guide#plugin-audio-stt" data-guide="plugin-audio-stt" title="Guide: Isolated Python venv, Voice Folders &amp; Colab">?</a></h2>
+                <span id="plugin-t2a-pill" class="pill pill-neutral hidden">Disabled</span>
+              </div>
+              <p class="muted-hint">Local speech synthesis via built-in Windows Voice, local TTS HTTP API, or Piper CLI (works naturally via AI or standalone <code>@audio</code>).</p>
+            </div>
+            <div class="plugin-master-controls">
+              <svg class="plugin-fold-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              <span class="plugin-toggle-hit">
+                <input id="cfg-t2a-enabled" type="checkbox" class="toggle-switch" aria-label="Toggle Text to Audio" />
+              </span>
+            </div>
+          </div>
+
+          <div id="t2a-plugin-body" class="plugin-children hidden">
+            <div class="plugin-child-head">
+              <h3>Voice Bundles &amp; Folders</h3>
+              <p class="muted-hint">Add voice folders (<code>safetensors</code>, <code>pt</code>, <code>tokenizer.json</code>) or Piper <code>.onnx</code> voices in place without copying.</p>
+            </div>
+
+            <div class="settings-group">
+              <div class="setting-row-block">
+                <div class="engine-setup-row">
+                  <div>
+                    <div class="setting-title">Voice Models</div>
+                    <div class="setting-desc">1 model activates automatically; add more than 1 to toggle between them.</div>
+                  </div>
+                  <div class="btn-row">
+                    <button id="btn-t2a-add-folder" type="button" class="btn btn-xs btn-outline">+ Add Folder…</button>
+                    <button id="btn-t2a-add-file" type="button" class="btn btn-xs btn-outline">+ Add File…</button>
+                  </div>
+                </div>
+                <div id="t2a-bundles-list" class="t2i-asset-list"></div>
+              </div>
+
+              <div class="setting-row-block">
+                <div class="engine-setup-row">
+                  <div>
+                    <div class="setting-title">Reference Voice Audio (optional, voice cloning)</div>
+                    <div class="setting-desc">Upload voice sample clips (<code>.wav</code>, <code>.mp3</code>) for zero-shot voice cloning. Add more than 1 clip to toggle the active voice.</div>
+                  </div>
+                  <div class="btn-row">
+                    <button id="btn-t2a-add-ref" type="button" class="btn btn-xs btn-outline">+ Upload Audio…</button>
+                  </div>
+                </div>
+                <div id="t2a-ref-audios-list" class="t2i-asset-list"></div>
+              </div>
+            </div>
+
+            <div class="plugin-child-head">
+              <h3>Audio Runtime &amp; Remote Server (Colab / Local)</h3>
+              <p id="plugin-t2a-desc" class="muted-hint">Keep external Python runtime isolated in AppData or connect a remote GPU tunnel (Google Colab).</p>
+            </div>
+
+            <div class="settings-group">
+              <div class="setting-row-block">
+                <div class="engine-setup-row">
+                  <div>
+                    <div class="setting-title">Audio Runtime Directory &amp; Server URL</div>
+                    <div id="plugin-t2a-cache-path" class="setting-desc mono-sub"></div>
+                  </div>
+                  <div class="btn-row">
+                    <button id="btn-t2a-open-cache" type="button" class="btn btn-outline btn-sm">Open Folder</button>
+                  </div>
+                </div>
+                <div class="comfy-location-fields">
+                  <div class="folder-input-row">
+                    <input id="cfg-t2a-runtime-dir" type="text" placeholder="Default: AppData\Local\Alternatives\audio_runtime (leave blank to use cache)" />
+                    <button id="btn-browse-t2a-runtime" type="button" class="btn btn-outline btn-sm">Browse…</button>
+                    <button id="btn-reset-t2a-runtime" type="button" class="btn btn-outline btn-sm hidden">Use Default</button>
+                  </div>
+                  <div class="comfy-url-row">
+                    <label for="cfg-t2a-url">Server URL</label>
+                    <input id="cfg-t2a-url" type="text" placeholder="http://127.0.0.1:8880 or Google Colab tunnel https://..." />
+                  </div>
+                  <div class="comfy-url-row">
+                    <label for="cfg-t2a-model">Model ID</label>
+                    <input id="cfg-t2a-model" type="text" placeholder="kokoro or custom voice model" />
+                  </div>
+                </div>
+                <div id="t2a-requirements-list" class="req-checklist"></div>
+                <div id="t2a-runtime-setup-row" class="runtime-setup-bar">
+                  <input id="cfg-t2a-pip-pkg" type="text" placeholder="Optional pip packages (e.g. torch torchaudio)" />
+                  <button id="btn-t2a-setup-venv" type="button" class="btn btn-xs btn-outline">Create Isolated Venv</button>
+                  <span id="t2a-setup-status" class="muted-hint"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="plugin-child-head">
+              <h3>Voice &amp; Synthesis</h3>
+              <p class="muted-hint">Built-in Windows Voice works out of the box; switch backend to Local/Colab HTTP API or Local Python Runtime anytime.</p>
+            </div>
+
+            <div class="settings-group">
+              <div class="setting-row">
+                <div class="setting-info">
+                  <div class="setting-title">Audio Backend</div>
+                  <div class="setting-desc">Auto uses running HTTP/Colab server or Local Python runtime if present, falling back to Windows Voice.</div>
+                </div>
+                <div class="setting-control">
+                  <select id="cfg-t2a-backend" class="compact-select">
+                    <option value="auto">Auto (Recommended)</option>
+                    <option value="sapi">Windows Built-in Voice</option>
+                    <option value="http">Local / Colab TTS API</option>
+                    <option value="local_python">Local Python Runtime (AppData)</option>
+                    <option value="piper">Piper CLI (.onnx)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-info">
+                  <div class="setting-title">Voice &amp; Speed</div>
+                  <div class="setting-desc">Pick a detected Windows Voice / preset or type a custom voice ID, plus speed multiplier (0.5x to 2.0x).</div>
+                </div>
+                <div class="setting-control btn-row">
+                  <select id="cfg-t2a-voice-select" class="compact-select" style="max-width:200px;">
+                    <option value="">Installed / Preset voices…</option>
+                  </select>
+                  <input id="cfg-t2a-voice" type="text" placeholder="af_alloy or Zira / David" style="width: 150px;" />
+                  <input id="cfg-t2a-speed" type="number" step="0.1" min="0.5" max="2.0" value="1.0" style="width: 68px;" title="Speed" />
+                </div>
+              </div>
+            </div>
+
+            <details class="advanced-row-details">
+              <summary class="setting-row clickable-row">
+                <span class="setting-title">Optional Piper CLI Paths</span>
+                <span class="muted-hint">Only needed if using standalone piper.exe</span>
+              </summary>
+              <div class="advanced-inner">
+                <div class="folder-input-row">
+                  <input id="cfg-t2a-piper-path" type="text" placeholder="Optional path to piper.exe" />
+                  <button id="btn-browse-piper-exe" type="button" class="btn btn-outline btn-sm">Piper…</button>
+                </div>
+                <div class="folder-input-row">
+                  <input id="cfg-t2a-piper-model" type="text" placeholder="Optional path to voice .onnx file" />
+                  <button id="btn-browse-piper-onnx" type="button" class="btn btn-outline btn-sm">Voice…</button>
+                </div>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <section class="settings-section plugin-card-section" data-plugin-id="t2i">
+          <div class="settings-group plugin-master-card" role="button" tabindex="0" aria-expanded="false">
+            <div class="plugin-master-main">
+              <div class="plugin-master-top">
+                <h2 class="title-with-help">Text to Image <a class="help-q-btn" href="/guide#plugin-t2i" data-guide="plugin-t2i" title="Guide: ComfyUI, Checkpoints, LoRAs &amp; @comfy">?</a></h2>
+                <span id="plugin-comfy-pill" class="pill pill-neutral hidden">Disabled</span>
+              </div>
+              <p class="muted-hint">Local ComfyUI workflow triggered automatically when you ask for images or standalone via <code>@comfy</code>.</p>
+            </div>
+            <div class="plugin-master-controls">
+              <svg class="plugin-fold-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              <span class="plugin-toggle-hit">
+                <input id="cfg-t2i-enabled" type="checkbox" class="toggle-switch" aria-label="Toggle Text to Image" />
+              </span>
+            </div>
+          </div>
+
+          <!-- Indented child settings for Text to Image -->
+          <div id="t2i-plugin-body" class="t2i-plugin-body plugin-children hidden">
+            <div class="plugin-child-head">
+              <h3>Models &amp; LoRAs</h3>
+              <p class="muted-hint">Register checkpoint or LoRA files/folders from any location. Files stay in place (indexed via <code>extra_model_paths</code>, never copied).</p>
+            </div>
+
+            <div class="settings-group">
+              <div class="setting-row-block">
+                <div class="engine-setup-row">
+                  <div>
+                    <div class="setting-title">Checkpoints (.safetensors / .ckpt)</div>
+                    <div class="setting-desc">Add checkpoint files or folders, then toggle the active model for generation.</div>
+                  </div>
+                  <div class="btn-row">
+                    <button id="btn-t2i-add-ckpt-file" type="button" class="btn btn-xs btn-outline">+ Add File…</button>
+                    <button id="btn-t2i-add-ckpt-dir" type="button" class="btn btn-xs btn-outline">+ Add Folder…</button>
+                  </div>
+                </div>
+                <div id="t2i-checkpoints-list" class="t2i-asset-list"></div>
+              </div>
+
+              <div class="setting-row-block">
+                <div class="engine-setup-row">
+                  <div>
+                    <div class="setting-title">LoRAs (optional)</div>
+                    <div class="setting-desc">Enable one or more LoRAs and adjust individual weights; active LoRAs chain into the workflow automatically.</div>
+                  </div>
+                  <div class="btn-row">
+                    <button id="btn-t2i-add-lora-file" type="button" class="btn btn-xs btn-outline">+ Add LoRA…</button>
+                    <button id="btn-t2i-add-lora-dir" type="button" class="btn btn-xs btn-outline">+ Add Folder…</button>
+                  </div>
+                </div>
+                <div id="t2i-loras-list" class="t2i-asset-list"></div>
+              </div>
+            </div>
+
+            <!-- Group B: ComfyUI Server -->
+            <div class="plugin-child-head">
+              <h3>ComfyUI Server</h3>
+              <p class="muted-hint">Runtime directory (defaults to AppData cache) and local HTTP endpoint.</p>
+            </div>
+
+            <div class="settings-group">
+              <div class="setting-row">
+                <div class="setting-info">
+                  <div class="setting-title">Server Status</div>
+                  <div id="plugin-comfy-desc" class="setting-desc">Checking cache directory…</div>
+                </div>
+                <div class="setting-control btn-row">
+                  <button id="btn-plugin-comfy-refresh" type="button" class="btn btn-xs btn-outline">Re-check</button>
+                  <button id="btn-plugin-comfy-toggle" type="button" class="btn btn-primary btn-sm">Start Server</button>
+                </div>
+              </div>
+
+              <!-- Link to ComfyUI Web UI when Server is Running -->
+              <div id="plugin-comfy-running-actions" class="setting-row-block plugin-live-box hidden">
+                <div class="setting-title">ComfyUI Server Active</div>
+                <div class="btn-row">
+                  <a id="btn-plugin-open-comfy" class="btn btn-primary btn-sm" href="http://127.0.0.1:8188" target="_blank" rel="noopener">Open ComfyUI</a>
+                </div>
+                <div class="muted-hint">Prompt images naturally in Conversation or use <code>@comfy &lt;prompt&gt;</code>; open <code>alternatives_txt2img_lora.json</code> in ComfyUI if you want manual node tweaks.</div>
+              </div>
+
+              <div class="setting-row-block">
+                <div class="engine-setup-row">
+                  <div>
+                    <div class="setting-title">ComfyUI Directory &amp; Server URL</div>
+                    <div id="plugin-comfy-cache-path" class="setting-desc mono-sub"></div>
+                  </div>
+                  <div class="btn-row">
+                    <a id="link-comfy-download" class="btn btn-outline btn-sm btn-dl-link hidden" href="https://github.com/comfyanonymous/ComfyUI/releases" target="_blank" rel="noopener">Download ComfyUI</a>
+                    <button id="btn-comfy-open-cache" type="button" class="btn btn-outline btn-sm">Open Folder</button>
+                  </div>
+                </div>
+                <div class="comfy-location-fields">
+                  <div class="folder-input-row">
+                    <input id="cfg-comfy-dir" type="text" placeholder="Default: AppData\Local\Alternatives\comfyui (leave blank to use cache)" />
+                    <button id="btn-browse-comfy-dir" type="button" class="btn btn-outline btn-sm">Browse…</button>
+                    <button id="btn-reset-comfy-dir" type="button" class="btn btn-outline btn-sm hidden">Use Default</button>
+                  </div>
+                  <div class="comfy-url-row">
+                    <label for="cfg-comfy-url">Server URL</label>
+                    <input id="cfg-comfy-url" type="text" placeholder="http://127.0.0.1:8188 or remote GPU tunnel (e.g. Colab)" />
+                  </div>
+                </div>
+                <div id="comfy-requirements-list" class="req-checklist"></div>
+                <div class="muted-hint" style="margin-top:4px;">Supports local ComfyUI or remote GPU endpoints (Google Colab / cloudflared / ngrok <code>https://...</code>).</div>
+              </div>
+            </div>
+
+            <div id="plugin-comfy-alert" class="inline-alert hidden"></div>
+
+            <!-- Group C: Text to Image Workflow Settings -->
+            <div class="plugin-child-head">
+              <h3>Text to Image Settings</h3>
+              <p class="muted-hint">Generation parameters when AI invokes Text to Image or when using <code>@comfy</code>.</p>
+            </div>
+
+            <div class="settings-group">
+              <label class="setting-row clickable-row">
+                <div class="setting-info">
+                  <div class="setting-title">Enhance prompt with active LLM (optional)</div>
+                  <div class="setting-desc">Off (recommended on limited VRAM): sends <code>@comfy</code> text directly to ComfyUI. Turn on, or ask the AI without <code>@comfy</code>, to enhance prompts first.</div>
+                </div>
+                <div class="setting-control">
+                  <input id="cfg-comfy-enhance" type="checkbox" class="toggle-switch" />
+                </div>
+              </label>
+
+              <div class="setting-row">
+                <div class="setting-info">
+                  <div class="setting-title">Resolution</div>
+                  <div class="setting-desc">Default output size passed to <code>EmptyLatentImage</code>.</div>
+                </div>
+                <div class="setting-control">
+                  <select id="cfg-comfy-size" class="compact-select">
+                    <option value="1024x1024" selected>1024 x 1024</option>
+                    <option value="832x1216">832 x 1216</option>
+                    <option value="1216x832">1216 x 832</option>
+                    <option value="768x768">768 x 768</option>
+                    <option value="512x512">512 x 512</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="setting-row-block">
+                <div class="setting-title">Default Negative Prompt</div>
+                <input id="cfg-comfy-negative" type="text" placeholder="low quality, blurry, watermark, deformed" />
+              </div>
+
+              <div class="setting-row-block">
+                <div class="setting-title title-with-help">AI Image Rules (optional) <a class="help-q-btn" href="/guide#plugin-t2i" data-guide="plugin-t2i" title="Guide: Steps, CFG, Sampler, Scheduler &amp; LoRA">?</a></div>
+                <div class="setting-desc">Persistent rules followed whenever AI generates images (e.g. Steps, CFG, Sampler, Scheduler, and LoRA strength). Or tune them inside ComfyUI directly.</div>
+                <input id="cfg-comfy-ai-rules" type="text" placeholder="e.g. Always use dpmpp_2m karras 28 steps, CFG 6.5, LoRA strength 0.65" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-section plugin-card-section" data-plugin-id="ts">
+          <div class="settings-group plugin-master-card" role="button" tabindex="0" aria-expanded="false">
+            <div class="plugin-master-main">
+              <div class="plugin-master-top">
+                <h2 class="title-with-help">Time-Series Prediction <a class="help-q-btn" href="/guide#plugin-forecast" data-guide="plugin-forecast" title="Guide: Local &amp; Remote Time-Series Forecasting">?</a></h2>
+                <span id="plugin-ts-pill" class="pill pill-neutral hidden">Disabled</span>
+              </div>
+              <p class="muted-hint">Forecast numeric sequences and CSV, TSV, or JSON columns using your targeted local model folder or a remote Colab API through your active AI assistant.</p>
+            </div>
+            <div class="plugin-master-controls">
+              <svg class="plugin-fold-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              <span class="plugin-toggle-hit">
+                <input id="cfg-ts-enabled" type="checkbox" class="toggle-switch" aria-label="Toggle Time-Series Prediction" />
+              </span>
+            </div>
+          </div>
+
+          <div id="ts-plugin-body" class="plugin-children hidden">
+            <div class="plugin-child-head">
+              <h3>Forecasting Backend &amp; Parameters</h3>
+              <p class="muted-hint">Connect a Remote / Colab API URL or target your own local model folder and runtime.</p>
+            </div>
+
+            <div class="settings-group">
+              <div class="setting-row">
+                <div class="setting-info">
+                  <div class="setting-title">Prediction Source</div>
+                  <div class="setting-desc">Switch between a targeted local model folder or a Remote / Colab HTTP API endpoint.</div>
+                </div>
+                <div class="setting-control">
+                  <select id="cfg-ts-backend" class="compact-select">
+                    <option value="auto">Auto (Remote API -&gt; Local Folder)</option>
+                    <option value="local">Local Model Folder</option>
+                    <option value="http">Remote / Colab API</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-info">
+                  <div class="setting-title">Default Horizon &amp; Context Length</div>
+                  <div class="setting-desc">Future prediction steps (1 to 256) and max historical lookback points (32 to 4096).</div>
+                </div>
+                <div class="setting-control btn-row">
+                  <span class="muted-hint">Horizon</span>
+                  <input id="cfg-ts-horizon" type="number" min="1" max="256" value="16" style="width: 74px;" title="Default Horizon (steps)" />
+                  <span class="muted-hint">Context</span>
+                  <input id="cfg-ts-context" type="number" min="32" max="4096" value="512" style="width: 88px;" title="Context Window Length" />
+                </div>
+              </div>
+            </div>
+
+            <div class="plugin-child-head">
+              <h3>Target Folder &amp; Remote Endpoint</h3>
+              <p class="muted-hint">Browse to a local model folder first so alternatives can inspect its <code>config.json</code> and weights, or switch above to Remote / Colab API.</p>
+            </div>
+
+            <div class="settings-group">
+              <div id="ts-local-panel" class="setting-row-block">
+                <div class="engine-setup-row">
+                  <div>
+                    <div class="setting-title">Target Model Folder</div>
+                    <div class="setting-desc">Empty by default. Target your own model folder to inspect required files and compatible architecture.</div>
+                  </div>
+                  <div class="btn-row">
+                    <button id="btn-ts-add-folder" type="button" class="btn btn-xs btn-outline">+ Target Folder…</button>
+                  </div>
+                </div>
+                <div id="ts-models-list" class="t2i-asset-list"></div>
+              </div>
+
+              <div id="ts-http-panel" class="setting-row-block">
+                <div class="engine-setup-row">
+                  <div>
+                    <div class="setting-title">Runtime &amp; Remote Endpoint</div>
+                    <div id="plugin-ts-cache-path" class="setting-desc mono-sub"></div>
+                  </div>
+                  <div class="btn-row">
+                    <button id="btn-ts-open-cache" type="button" class="btn btn-outline btn-sm">Open Folder</button>
+                  </div>
+                </div>
+                <div class="comfy-location-fields">
+                  <div id="ts-runtime-folder-wrap" class="folder-input-row">
+                    <input id="cfg-ts-runtime-dir" type="text" placeholder="Default: AppData\Local\Alternatives\forecast_runtime (leave blank to use cache)" />
+                    <button id="btn-browse-ts-runtime" type="button" class="btn btn-outline btn-sm">Browse…</button>
+                    <button id="btn-reset-ts-runtime" type="button" class="btn btn-outline btn-sm hidden">Use Default</button>
+                  </div>
+                  <div class="comfy-url-row">
+                    <label for="cfg-ts-url">Colab / API URL</label>
+                    <input id="cfg-ts-url" type="text" placeholder="http://127.0.0.1:8001 or Google Colab tunnel https://..." />
+                  </div>
+                  <div id="ts-detected-models-box" class="comfy-url-row hidden">
+                    <label for="cfg-ts-model-id">Remote Model ID</label>
+                    <input id="cfg-ts-model-id" type="text" placeholder="Optional model name if required by your remote API" />
+                  </div>
+                </div>
+                <div id="ts-requirements-list" class="req-checklist"></div>
+                <div id="ts-runtime-setup-row" class="runtime-setup-bar hidden">
+                  <input id="cfg-ts-pip-pkg" type="text" value="" placeholder="Detected after targeting a folder (or enter pip packages manually)" />
+                  <button id="btn-ts-setup-venv" type="button" class="btn btn-xs btn-outline">Create Isolated Venv</button>
+                  <span id="ts-setup-status" class="muted-hint"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-section plugin-card-section" data-plugin-id="web">
+          <div class="settings-group plugin-master-card" role="button" tabindex="0" aria-expanded="false">
+            <div class="plugin-master-main">
+              <div class="plugin-master-top">
+                <h2 class="title-with-help">Web Browser <a class="help-q-btn" href="/guide#plugin-web" data-guide="plugin-web" title="Guide: Web Search, Page Reader &amp; Interactive Playwright">?</a></h2>
+                <span id="plugin-web-pill" class="pill pill-neutral hidden">Disabled</span>
+              </div>
+              <p class="muted-hint">Search the web, read webpage articles, and optionally automate interactive JS pages through your active AI assistant.</p>
+            </div>
+            <div class="plugin-master-controls">
+              <svg class="plugin-fold-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              <span class="plugin-toggle-hit">
+                <input id="cfg-web-enabled" type="checkbox" class="toggle-switch" aria-label="Toggle Web Browser" />
+              </span>
+            </div>
+          </div>
+
+          <div id="web-plugin-body" class="plugin-children hidden">
+            <div class="plugin-child-head">
+              <h3>Browsing Mode &amp; Safety</h3>
+              <p id="plugin-web-desc" class="muted-hint">Lightweight web search and page reading work out of the box.</p>
+            </div>
+
+            <div class="settings-group">
+              <div class="setting-row">
+                <div class="setting-info">
+                  <div class="setting-title">Browser Engine Mode</div>
+                  <div class="setting-desc">Auto uses fast built-in HTTP reader plus Playwright interactive automation when installed.</div>
+                </div>
+                <div class="setting-control btn-row">
+                  <select id="cfg-web-mode" class="compact-select">
+                    <option value="auto">Auto (Recommended)</option>
+                    <option value="lightweight">Lightweight Reader (Built-in)</option>
+                    <option value="interactive">Interactive Browser (Playwright)</option>
+                  </select>
+                  <button id="btn-web-refresh" type="button" class="btn btn-xs btn-outline">Re-check</button>
+                </div>
+              </div>
+
+              <label class="setting-row clickable-row">
+                <div class="setting-info">
+                  <div class="setting-title">Show visible browser window during automation</div>
+                  <div class="setting-desc">Off runs Playwright silently in the background (headless). Turn on to watch clicks and forms live.</div>
+                </div>
+                <div class="setting-control">
+                  <input id="cfg-web-visible" type="checkbox" class="toggle-switch" />
+                </div>
+              </label>
+
+              <label class="setting-row clickable-row">
+                <div class="setting-info">
+                  <div class="setting-title">Allow local network URLs (localhost / LAN)</div>
+                  <div class="setting-desc">Keep off for public internet only; turn on only if the AI needs to inspect your own local dev server URL.</div>
+                </div>
+                <div class="setting-control">
+                  <input id="cfg-web-allow-local" type="checkbox" class="toggle-switch" />
+                </div>
+              </label>
+            </div>
+
+            <div class="plugin-child-head">
+              <h3>Interactive Browser Runtime (Optional Playwright)</h3>
+              <p class="muted-hint">Needed only for interactive clicking, form filling, screenshots, or heavy JavaScript SPAs.</p>
+            </div>
+
+            <div class="settings-group">
+              <div class="setting-row-block">
+                <div class="engine-setup-row">
+                  <div>
+                    <div class="setting-title">Browser Runtime Directory</div>
+                    <div id="plugin-web-cache-path" class="setting-desc mono-sub"></div>
+                  </div>
+                  <div class="btn-row">
+                    <button id="btn-web-open-cache" type="button" class="btn btn-outline btn-sm">Open Folder</button>
+                  </div>
+                </div>
+                <div class="comfy-location-fields">
+                  <div class="folder-input-row">
+                    <input id="cfg-web-runtime-dir" type="text" placeholder="Default: AppData\Local\Alternatives\browser_runtime (leave blank to use cache)" />
+                    <button id="btn-browse-web-runtime" type="button" class="btn btn-outline btn-sm">Browse…</button>
+                    <button id="btn-reset-web-runtime" type="button" class="btn btn-outline btn-sm hidden">Use Default</button>
+                  </div>
+                </div>
+                <div id="web-requirements-list" class="req-checklist"></div>
+                <div id="web-runtime-setup-row" class="runtime-setup-bar">
+                  <input id="cfg-web-pip-pkg" type="text" value="playwright" placeholder="Pip package (e.g. playwright)" />
+                  <button id="btn-web-setup-venv" type="button" class="btn btn-xs btn-outline">Create Isolated Venv</button>
+                  <span id="web-setup-status" class="muted-hint"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <main id="tab-settings" class="tab-panel">
+      <div class="settings-container">
+        <div class="settings-page-head">
+          <h1>Settings</h1>
+          <p class="muted-hint">Configure profile, GPU inference runtime, project permissions, memory handoff, storage, and archives.</p>
+        </div>
+
+        <!-- Section 0: Profile -->
+        <section class="settings-section">
+          <div class="settings-section-head row-between">
+            <div>
+              <h2>Profile</h2>
+              <p class="muted-hint">Your local name used to personalize workspace headings. Never sent outside your device.</p>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="setting-row-block">
+              <div class="profile-fields-row">
+                <div class="form-group">
+                  <label for="cfg-first-name">First name</label>
+                  <input id="cfg-first-name" type="text" placeholder="First name" autocomplete="given-name" />
+                </div>
+                <div class="form-group">
+                  <label for="cfg-last-name">Last name</label>
+                  <input id="cfg-last-name" type="text" placeholder="Last name" autocomplete="family-name" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 1: GPU & Engine -->
+        <section class="settings-section">
+          <div class="settings-section-head row-between">
+            <div>
+              <h2 class="title-with-help">GPU &amp; Engine <a class="help-q-btn" href="/guide#settings-engine-cache" data-guide="settings-engine-cache" title="Guide: Inference Server, VRAM &amp; Startup Cache">?</a></h2>
+              <p class="muted-hint">Universal display adapter detection (NVIDIA, AMD, Intel, or CPU fallback) and local inference binary.</p>
+            </div>
+            <button id="btn-refresh-hw" type="button" class="btn btn-xs btn-outline">Refresh</button>
+          </div>
+
+          <div class="settings-group">
+            <div id="vga-bars-container" class="setting-row-block"></div>
+            <div id="engine-ready-box" class="setting-row-block"></div>
+
+            <details class="advanced-row-details">
+              <summary class="setting-row clickable-row">
+                <span class="setting-title">Advanced</span>
+                <span class="muted-hint">Manual binary path &amp; external URL</span>
+              </summary>
+              <div class="advanced-inner">
+                <div class="form-group">
+                  <label>Manual engine binary path</label>
+                  <div class="folder-input-row">
+                    <input id="cfg-llama-path" type="text" placeholder="Auto-detected from runtime folder" />
+                    <button id="btn-browse-llama" type="button" class="btn btn-outline btn-sm">Browse…</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>External / Remote GPU URL (optional)</label>
+                  <input id="cfg-external-url" type="text" placeholder="http://127.0.0.1:8080 or Google Colab tunnel https://..." />
+                </div>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <!-- Section 3: Permissions -->
+        <section class="settings-section">
+          <div class="settings-section-head">
+            <h2>Permissions</h2>
+            <p class="muted-hint">Control what actions the AI agent can perform inside Project Mode.</p>
+          </div>
+
+          <div class="settings-group">
+            <label class="setting-row clickable-row">
+              <div class="setting-info">
+                <div class="setting-title">Command execution</div>
+                <div class="setting-desc">Ask for confirmation before running shell commands in the project folder.</div>
+              </div>
+              <div class="setting-control">
+                <input id="cfg-approve-cmd" type="checkbox" class="toggle-switch" checked />
+              </div>
+            </label>
+
+            <label class="setting-row clickable-row">
+              <div class="setting-info">
+                <div class="setting-title">File writes &amp; edits</div>
+                <div class="setting-desc">Ask for confirmation before creating or modifying files in the project folder.</div>
+              </div>
+              <div class="setting-control">
+                <input id="cfg-approve-write" type="checkbox" class="toggle-switch" />
+              </div>
+            </label>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-title">Save configuration</div>
+                <div id="config-save-status" class="setting-desc">Toggles save automatically; click Save changes after editing manual paths or URLs.</div>
+              </div>
+              <div class="setting-control">
+                <button id="btn-save-config" type="button" class="btn btn-primary btn-sm">Save changes</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3b: Notifications -->
+        <section class="settings-section">
+          <div class="settings-section-head">
+            <h2>Notifications</h2>
+            <p class="muted-hint">Windows desktop alerts when an AI agent finishes a task, needs approval, or stops with an error.</p>
+          </div>
+          <div class="settings-group">
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-title">Windows &amp; Agent Notifications</div>
+                <div class="setting-desc">Alert with a desktop banner, taskbar highlight, and subtle chime when an agent finishes or needs confirmation.</div>
+              </div>
+              <div class="setting-control">
+                <select id="cfg-desktop-notifications" class="compact-select">
+                  <option value="background">When Inactive (Recommended)</option>
+                  <option value="always">Always</option>
+                  <option value="off">Off</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Memory Handoff -->
+        <section class="settings-section">
+          <div class="settings-section-head">
+            <h2 class="title-with-help">Memory Handoff <a class="help-q-btn" href="/guide#plugin-embeddings-handoff" data-guide="plugin-embeddings-handoff" title="Guide: Smart VRAM &amp; Plugin Memory Handoff">?</a></h2>
+            <p class="muted-hint">Control whether the active local chat LLM stays loaded or unloads temporarily when switching to heavy plugins.</p>
+          </div>
+          <div class="settings-group">
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-title">When switching from Chat LLM to Image / Audio plugins</div>
+                <div class="setting-desc">Auto keeps chat loaded on GPUs with at least 12 GB VRAM or remote Colab URLs, and unloads on tighter VRAM. Choose Keep All Loaded if you have ample memory.</div>
+              </div>
+              <div class="setting-control">
+                <select id="cfg-plugin-memory-mode" class="compact-select">
+                  <option value="auto">Auto (Smart VRAM)</option>
+                  <option value="unload_llm">Unload Chat LLM First</option>
+                  <option value="keep_llm">Keep All Loaded</option>
+                </select>
+              </div>
+            </div>
+            <label class="setting-row clickable-row">
+              <div class="setting-info">
+                <div class="setting-title">Immediately reload chat model after task</div>
+                <div class="setting-desc">Off waits until your next chat message before reloading the chat LLM. Turn on to warm it back up immediately.</div>
+              </div>
+              <div class="setting-control">
+                <input id="cfg-plugin-reload-after" type="checkbox" class="toggle-switch" />
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <!-- Section 5: Storage & Cache -->
+        <section class="settings-section">
+          <div class="settings-section-head">
+            <h2 class="title-with-help">Storage &amp; Cache <a class="help-q-btn" href="/guide#settings-engine-cache" data-guide="settings-engine-cache" title="Guide: AppData Cache, History &amp; Cleanup">?</a></h2>
+            <p class="muted-hint">Local chat history, uploaded attachments, logs, and runtime binaries stored in AppData.</p>
+          </div>
+
+          <div id="cache-settings-group" class="settings-group"></div>
+        </section>
+
+        <!-- Section 6: Archive (Bottom of Settings) -->
+        <section id="archive-settings-section" class="settings-section">
+          <div class="settings-section-head row-between">
+            <div>
+              <h2>Archive <span id="archive-count-badge" class="tab-badge">0</span></h2>
+              <p class="muted-hint">Search archived conversations and projects, restore them back to the sidebar, or permanently erase selected items.</p>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="archive-toolbar">
+              <div class="archive-search-wrap">
+                <input id="archive-search-input" type="text" placeholder="Search archived conversations or projects…" />
+              </div>
+              <div class="archive-bulk-actions">
+                <label class="archive-select-all-label">
+                  <input id="archive-select-all" type="checkbox" />
+                  <span>Select all</span>
+                </label>
+                <button id="btn-archive-restore" type="button" class="btn btn-outline btn-sm" disabled>Restore selected</button>
+                <button id="btn-archive-erase" type="button" class="btn btn-outline btn-sm danger-text" disabled>Erase selected</button>
+              </div>
+            </div>
+
+            <div id="archive-list" class="archive-list">
+              <div class="empty-muted">No archived sessions.</div>
+            </div>
+          </div>
+        </section>
+
+        <footer id="app-info-settings-section" class="settings-app-footer">
+          <span id="settings-app-version">alternatives · v1.0.0</span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- Floating Sidebar Session Context Menu (no Pin/Archive inside; those are inline row icons) -->
+  <div id="session-context-menu" class="context-menu hidden" role="menu">
+    <button type="button" class="context-menu-item" data-action="rename" role="menuitem">Rename</button>
+    <button type="button" class="context-menu-item" data-action="toggle-unread" role="menuitem">Mark Unread</button>
+    <button type="button" class="context-menu-item" data-action="duplicate" role="menuitem">Duplicate</button>
+    <div class="context-menu-sep"></div>
+    <button type="button" class="context-menu-item danger" data-action="delete" role="menuitem">Delete</button>
+  </div>
+
+  <!-- Floating Project Folder Context Menu -->
+  <div id="project-context-menu" class="context-menu hidden" role="menu">
+    <button type="button" class="context-menu-item" data-action="pin" role="menuitem">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+      <span class="ctx-label">Pin Project</span>
+    </button>
+    <button type="button" class="context-menu-item" data-action="rename" role="menuitem">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="M12 21h9"/></svg>
+      <span class="ctx-label">Rename Project</span>
+    </button>
+    <button type="button" class="context-menu-item" data-action="copy-name" role="menuitem">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+      <span class="ctx-label">Copy Project Name</span>
+    </button>
+    <button type="button" class="context-menu-item" data-action="explore" role="menuitem">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+      <span class="ctx-label">Show in File Explorer</span>
+    </button>
+    <div class="context-menu-sep"></div>
+    <button type="button" class="context-menu-item danger" data-action="delete" role="menuitem">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+      <span class="ctx-label">Delete Project</span>
+    </button>
+  </div>
+
+  <!-- Clean Delete Confirmation Modal (only shown when session is non-empty) -->
+  <dialog id="delete-confirm-dialog" class="confirm-dialog" aria-labelledby="del-dialog-title">
+    <div class="confirm-dialog-card">
+      <h3 id="del-dialog-title">Delete conversation?</h3>
+      <p id="del-dialog-desc" class="muted-hint">This conversation and its attachments will be permanently deleted.</p>
+      <div class="confirm-dialog-actions">
+        <button id="btn-del-cancel" type="button" class="btn btn-outline btn-sm">Cancel</button>
+        <button id="btn-del-confirm" type="button" class="btn btn-primary btn-sm">Delete</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Undo to This Point Confirmation Modal (merged prompt + optional file-change revert) -->
+  <dialog id="undo-confirm-dialog" class="confirm-dialog" aria-labelledby="undo-dialog-title">
+    <div class="confirm-dialog-card">
+      <h3 id="undo-dialog-title">Undo to this point?</h3>
+      <p id="undo-dialog-desc" class="muted-hint">Choose whether to undo only the chat prompt or also revert project file changes made after this point.</p>
+      <div id="undo-files-list" class="undo-files-list hidden"></div>
+      <div class="confirm-dialog-actions undo-dialog-actions">
+        <button id="btn-undo-cancel" type="button" class="btn btn-outline btn-sm">Cancel</button>
+        <button id="btn-undo-keep" type="button" class="btn btn-outline btn-sm">Undo Prompt Only (Keep Files)</button>
+        <button id="btn-undo-revert" type="button" class="btn btn-primary btn-sm danger-solid-btn hidden">Undo &amp; Revert Changes</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Review File Diffs Modal -->
+  <dialog id="changes-review-dialog" class="changes-review-dialog" aria-labelledby="review-dialog-title">
+    <div class="changes-review-card">
+      <div class="changes-review-head">
+        <div class="changes-review-title-wrap">
+          <h3 id="review-dialog-title">Review File Changes</h3>
+          <span id="review-dialog-totals" class="changes-review-totals"></span>
+        </div>
+        <button id="btn-review-close" type="button" class="icon-btn-flat" title="Close review" aria-label="Close review">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="review-files-tabs" class="review-files-tabs"></div>
+      <div id="review-diff-meta" class="review-diff-meta"></div>
+      <div id="review-diff-body" class="review-diff-body"></div>
+    </div>
+  </dialog>
+
+  <!-- In-App Image Preview Lightbox -->
+  <dialog id="image-lightbox-dialog" class="image-lightbox-dialog" aria-label="Image preview">
+    <div class="image-lightbox-card">
+      <div class="image-lightbox-head">
+        <span id="lightbox-filename" class="mono-sub">image.png</span>
+        <div class="btn-row">
+          <button id="lightbox-download" type="button" class="btn btn-xs btn-outline">Save</button>
+          <button id="btn-lightbox-close" type="button" class="icon-btn-flat" title="Close preview" aria-label="Close preview">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="image-lightbox-stage">
+        <img id="lightbox-img" src="" alt="Preview" />
+      </div>
+    </div>
+  </dialog>
+
+  <script src="/assets/app.js"></script>
+</body>
+</html>
