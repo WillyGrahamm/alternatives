@@ -1,7 +1,3 @@
-<p align="center">
-  <img src=".github/gitv1.png" alt="alternatives banner" width="100%" />
-</p>
-
 # alternatives
 
 Minimalist Windows desktop studio and project agent for running local `.gguf` AI models, ComfyUI workflows, speech synthesis, transcription, embeddings, web tools, and time-series forecasting without Ollama bloat.
