@@ -20,6 +20,7 @@ installer_out/
 
 # Heavy local runtimes & user data (stored locally or downloaded separately)
 splash/
+demo/
 ComfyUI_windows_portable/
 runtime/
 audio_runtime/

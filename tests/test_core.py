@@ -2728,8 +2728,11 @@ if (fetchCalls !== 0) throw new Error('Unexpected fetchCalls: ' + fetchCalls);
                 self.assertTrue((PROJECT_DIR / repo_rel).is_file(), msg=f"Missing {repo_rel}")
 
             license_txt = (PROJECT_DIR / "LICENSE").read_text(encoding="utf-8")
+            gitignore_txt = (PROJECT_DIR / ".gitignore").read_text(encoding="utf-8")
             policies_txt = (PROJECT_DIR / "POLICIES.md").read_text(encoding="utf-8")
             readme_txt = (PROJECT_DIR / "README.md").read_text(encoding="utf-8")
+            self.assertIn("splash/", gitignore_txt)
+            self.assertIn("demo/", gitignore_txt)
             self.assertNotIn("MIT License", license_txt)
             self.assertIn("All Rights Reserved", license_txt)
             self.assertIn("PASSIVE INTERFACE FACILITATOR", license_txt)
