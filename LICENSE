@@ -1,0 +1,50 @@
+alternatives End-User License Agreement (EULA) & Terms of Use
+Copyright (c) 2026 alternatives. All Rights Reserved.
+
+BY DOWNLOADING, INSTALLING, OPENING, OR USING THIS SOFTWARE ("alternatives"),
+YOU AGREE TO BE BOUND BY ALL TERMS OF THIS AGREEMENT. IF YOU DO NOT AGREE,
+DO NOT INSTALL OR USE THE SOFTWARE.
+
+1. GRANT OF PERSONAL USE LICENSE
+Subject to your strict compliance with this Agreement, the author and
+copyright holder grant you a free, limited, non-exclusive, non-transferable,
+and revocable license to install and use unmodified copies of alternatives on
+computers you own or control for personal or internal non-commercial use.
+
+2. STRICT RESTRICTIONS (ALL RIGHTS RESERVED)
+Except where expressly permitted in writing by the copyright holder, you may NOT:
+- Rename, rebrand, white-label, obscure, or remove the "alternatives" name,
+  branding, logos, icons, credits, or user-interface elements.
+- Modify, alter, customize, decompile, reverse-engineer, extract UI assets, or
+  create derivative works from the software or its interface.
+- Sell, resell, rent, lease, sublicense, monetize, bundle into paid products,
+  or host alternatives as a commercial or public service.
+- Redistribute modified binaries, source code, or repackaged installers, or
+  re-upload official installers under different names or publishers.
+
+3. PASSIVE INTERFACE FACILITATOR ONLY & NON-INVOLVEMENT DISCLAIMER
+- alternatives acts strictly as a passive local interface and workflow tool on
+  your own device (and any optional external endpoints you supply). It does
+  not host, distribute, train, monitor, supervise, filter, or control any AI
+  models, prompts, datasets, code, media, or commands you choose to execute.
+- Every action, file operation, image, audio, forecast, text, or output
+  created through alternatives is initiated solely by you. The author and
+  contributors have ZERO involvement and bear ZERO legal or financial
+  responsibility for anything generated, modified, or executed by you.
+- WARNING: You are explicitly warned to use this tool wisely, lawfully, and
+  ethically. Always verify generated code, shell commands, forecasts, media,
+  and permissions in any folder exposed to Project Mode.
+
+4. THIRD-PARTY MODELS & EXTERNAL ENDPOINTS
+- alternatives ships without pre-bundled AI model weights. You obtain and load
+  third-party models (such as GGUF LLMs, checkpoints, LoRAs, audio/STT
+  models, or forecasting folders) and connect external tools (llama.cpp,
+  ComfyUI, remote Colab URLs) independently under their own third-party terms.
+
+5. NO WARRANTY & LIMITATION OF LIABILITY
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE, ACCURACY, OR NON-INFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT HOLDER
+OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING DATA LOSS, HARDWARE WEAR, OR
+SYSTEM FAILURE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE.
