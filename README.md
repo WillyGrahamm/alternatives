@@ -1,3 +1,7 @@
+<p align="center">
+  <img src=".github/gitv1.png" alt="alternatives banner" width="100%" />
+</p>
+
 # alternatives
 
 Minimalist Windows desktop studio and project agent for running local `.gguf` AI models, ComfyUI workflows, speech synthesis, transcription, embeddings, web tools, and time-series forecasting without Ollama bloat.
@@ -45,6 +49,4 @@ powershell -ExecutionPolicy Bypass -File .\build_installer.ps1
 ## Documentation & Policies
 - **In-App Guide:** Click any `?` icon inside the app (or open `/guide`) for presets, ComfyUI internals, and troubleshooting playbooks.
 - **License & EULA:** [Custom EULA (All Rights Reserved)](LICENSE)
-- **Privacy Policy:** [PRIVACY.md](PRIVACY.md)
-- **Terms of Use:** [TERMS.md](TERMS.md)
-- **Security Policy:** [SECURITY.md](SECURITY.md)
+- **Terms, Privacy & Security:** [POLICIES.md](POLICIES.md)

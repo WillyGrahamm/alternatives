@@ -2719,29 +2719,30 @@ if (fetchCalls !== 0) throw new Error('Unexpected fetchCalls: ' + fetchCalls);
             for repo_rel in (
                 ".gitignore",
                 "LICENSE",
-                "PRIVACY.md",
-                "TERMS.md",
-                "SECURITY.md",
+                "POLICIES.md",
                 "README.md",
+                ".github/gitv1.png",
                 "installer/alternatives.iss",
                 "build_installer.ps1",
             ):
                 self.assertTrue((PROJECT_DIR / repo_rel).is_file(), msg=f"Missing {repo_rel}")
 
             license_txt = (PROJECT_DIR / "LICENSE").read_text(encoding="utf-8")
-            terms_txt = (PROJECT_DIR / "TERMS.md").read_text(encoding="utf-8")
+            policies_txt = (PROJECT_DIR / "POLICIES.md").read_text(encoding="utf-8")
             readme_txt = (PROJECT_DIR / "README.md").read_text(encoding="utf-8")
             self.assertNotIn("MIT License", license_txt)
             self.assertIn("All Rights Reserved", license_txt)
             self.assertIn("PASSIVE INTERFACE FACILITATOR", license_txt)
             iss_text = (PROJECT_DIR / "installer" / "alternatives.iss").read_text(encoding="utf-8")
             self.assertIn("LicenseFile=..\\LICENSE", iss_text)
-            self.assertIn("WizardImageFile=..\\inno.png", iss_text)
+            self.assertIn("WizardImageFile=innov1.png", iss_text)
             self.assertIn("WizardSmallImageFile=wizard-small.png", iss_text)
-            self.assertTrue((PROJECT_DIR / "inno.png").is_file())
+            self.assertTrue((PROJECT_DIR / "installer" / "innov1.png").is_file())
             self.assertTrue((PROJECT_DIR / "installer" / "wizard-small.png").is_file())
             self.assertTrue((PROJECT_DIR / "build_c_stage.py").is_file())
-            self.assertIn("All Rights Reserved", terms_txt)
+            self.assertIn("All Rights Reserved", policies_txt)
+            self.assertIn("Local Data Storage", policies_txt)
+            self.assertIn("Reporting a Vulnerability", policies_txt)
             self.assertNotIn("MIT License", readme_txt)
 
             # Verify via Node VM that Ready pills stay hidden, setup toggle gets is-setting-up, & scramble cooldown works
@@ -3194,10 +3195,10 @@ vm.runInContext(`
             with self.assertRaises(RuntimeError):
                 resolve_ui_asset("index.html", force_packed=True, packed_mod=mod)
 
-            # Verify Terms disclaimer, borderless welcome CSS, /welcome, /api/welcome-suggestion & merged cache
-            terms_md = (PROJECT_DIR / "TERMS.md").read_text(encoding="utf-8")
-            self.assertIn("Interface Facilitator Only", terms_md)
-            self.assertIn("zero involvement", terms_md.lower())
+            # Verify consolidated Policies disclaimer, borderless welcome CSS, /welcome, /api/welcome-suggestion & merged cache
+            policies_md = (PROJECT_DIR / "POLICIES.md").read_text(encoding="utf-8")
+            self.assertIn("Interface Facilitator Only", policies_md)
+            self.assertIn("zero involvement", policies_md.lower())
 
             css_txt = (ui_dir / "styles.css").read_text(encoding="utf-8")
             self.assertIn("border: none;", css_txt)
