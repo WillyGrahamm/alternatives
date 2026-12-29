@@ -6,6 +6,10 @@
 
 Minimalist Windows desktop studio and project agent for running local `.gguf` AI models, ComfyUI workflows, speech synthesis, transcription, embeddings, web tools, and time-series forecasting without Ollama bloat.
 
+<p align="center">
+  <img src=".github/alternatives-showcase.gif" alt="alternatives desktop showcase" width="100%" />
+</p>
+
 ## Key Features
 - **Chat Only & Sandboxed Project Mode:** Chat privately with `.txt`, `.md`, `.pdf`, audio, and vision (`mmproj`) attachments, or grant scoped file/terminal access inside a single selected project folder (`ProjectSandbox`) with approval prompts, stacked message queueing, sidebar search (`Ctrl+K`), conversation branching, pre-turn file snapshots, per-file `+ / -` diff tracking with a `Review` modal, and Safe Undo revert.
 - **Sequential Sub-Agents (Single Active Model):** In Project Mode, the assistant can delegate focused subtasks (`researcher`, `coder`, `reviewer`) sequentially using the same loaded model without consuming extra VRAM.

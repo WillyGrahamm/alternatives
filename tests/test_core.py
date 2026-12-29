@@ -2722,6 +2722,7 @@ if (fetchCalls !== 0) throw new Error('Unexpected fetchCalls: ' + fetchCalls);
                 "POLICIES.md",
                 "README.md",
                 ".github/gitv1.png",
+                ".github/alternatives-showcase.gif",
                 "installer/alternatives.iss",
                 "build_installer.ps1",
             ):
@@ -2747,6 +2748,7 @@ if (fetchCalls !== 0) throw new Error('Unexpected fetchCalls: ' + fetchCalls);
             self.assertIn("Local Data Storage", policies_txt)
             self.assertIn("Reporting a Vulnerability", policies_txt)
             self.assertNotIn("MIT License", readme_txt)
+            self.assertIn(".github/alternatives-showcase.gif", readme_txt)
 
             # Verify via Node VM that Ready pills stay hidden, setup toggle gets is-setting-up, & scramble cooldown works
             node_bin = shutil.which("node")
