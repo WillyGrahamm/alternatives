@@ -6,6 +6,9 @@ Minimalist Windows desktop studio and project agent for running local `.gguf` mo
   <img src=".github/alternatives-showcase.gif" alt="alternatives desktop showcase" width="100%" />
 </p>
 
+> [!WARNING]
+> **Windows SmartScreen Notice:** The prebuilt `.exe` and Windows installer are not yet signed with a paid Code Signing certificate. On launch, Windows Defender SmartScreen may flag the file as an unrecognized app, mark it as potentially suspicious, or advise against running it. You can verify checksums against [`SHA256SUMS.txt`](https://github.com/WillyGrahamm/alternatives/releases/latest) (or review and run directly from source below), then choose **More info -> Run anyway** if you trust the build.
+
 ## Quick Start
 1. Download [`alternatives-setup.exe`](https://github.com/WillyGrahamm/alternatives/releases/latest) (installer) or the portable `.zip` from [**GitHub Releases**](https://github.com/WillyGrahamm/alternatives/releases).
 2. Open the app and confirm `llama-server.exe` (or an external/Colab OpenAI-compatible URL) in **Settings -> GPU & Engine**.
